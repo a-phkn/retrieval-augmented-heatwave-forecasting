@@ -664,6 +664,10 @@ no ISD file downloaded.**
       - Ahmedabad and Chennai: 840 of 1,826 days in 2011-2015 (about half the 12 UTC groups then were 24-hour ones),
         and none from 2016;
       - Palam: 32 days in all, so only its hourly Tmax remains.
+    - **CLARIFICATION 2026-11-29 (no number changes):** Ahmedabad's and Chennai's series used start on 1982-01-01 and
+      end on 2013-04-30. Their 12 UTC groups have a 12-hour period until that day and a 24-hour one from 2013-05-01,
+      as at Safdarjung. So their 840 days of 2011-2015 all fall before May 2013, and "about half the 12 UTC groups
+      then were 24-hour ones" means the later part of the block.
 - **RESULT 2026-11-27, step 3** (`followup/results/station_check_isd.{md,json}`, from `python -m followup.station_check
   --isd`, which reads the test years through the test lock). Post-test and descriptive, as registered. The analyses
   are P3-3's, unchanged, and the GHCN run stays as registered.
