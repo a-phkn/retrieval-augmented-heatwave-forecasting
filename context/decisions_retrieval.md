@@ -583,3 +583,52 @@ PRE-REGISTERED when committed and pushed with the user's OK.**
       function of the inputs, which a straight-line model cannot build. A network that sees the same inputs may
       already have it.
     - By the reading rule, a test inside C3-hop is written as its own entry before it runs.
+
+**RS-8: the learned key with C3-hop (a screen, then training). DRAFT 2026-11-29: nothing has run. It becomes
+PRE-REGISTERED when committed and pushed with the user's OK.**
+- **Why.**
+  - RS-7's deciding prediction (P16) failed: the learned key improves the ridge even with every input (B3: Tmax
+    -0.014, WBGT -0.005 °C).
+  - By RS-7's reading rule, a test inside C3-hop is written before it runs.
+  - The likely mechanism, a nonlinear function of the inputs, predicts that C3-hop, a network, already has it.
+- **The key:** RS-7's, rebuilt identically (`retrieval_study/learned_key.py`: same encoders, seeds and cross-fitting).
+  The value is the softmax-weighted mean 5-day change of the m = 20 most similar eligible training windows. m is fixed
+  now at RS-7's choice on B0-B2 in every fold; it is not chosen again.
+- **Stage 1, a relevance screen** (as RS-2, decided against a random add-on; no network is trained):
+  - For C3-hop of each family (the 10-seed ensemble mean), a ridge maps the 5 RL values to C3-hop's error (truth minus
+    forecast).
+  - It is fitted on C3-hop's saved forecasts for the last 2 training years (`predictions_v2/inner/`), which C3-hop
+    never trained on. Its strength is chosen leave-one-year-out within those 2 years, as in RS-1c.
+  - The random control uses RL-rand values (m random eligible windows, equal weights, 10 seeds) with the same
+    strength.
+  - **Pass, per family:** + RL beats + RL-rand on all days with the CI below 0 (paired cluster jackknife, the 4
+    validation blocks pooled). + RL against C3-hop alone is reported beside it: RS-1c showed that an add-on's constant
+    shift changes the scores by itself.
+- **Stage 2, only for a family that passes stage 1: C3-hop trained with the learned key.**
+  - C3-hop exactly as frozen (`configs/{A1prime,A2Lr}_hw5_C3hop.json`), trained by the frozen
+    `training.train_unified.train_one_seed_graph`.
+  - The one change: 5 extra Delhi input channels, the window's 5 RL values, repeated on each of the 14 input days.
+    They are appended to the arrays as RS-4 appended its 500 hPa channels, so no frozen file changes.
+  - Training windows get their values from the cross-fitted encoders, so no window's own future reaches its input.
+  - Runs: 10 seeds x 4 folds (`{A1prime,A2Lr}_hw5_C3hop_RL`). Predictions go to `retrieval_study/predictions/`;
+    checkpoints are not committed.
+  - **Rule:** it helps if its all-days CI against C3-hop's saved forecasts (same seeds, folds and windows) is below 0.
+  - **Control,** only if it helps (as RS-4): the same run with RL-rand values, one random draw per seed. The learned key
+    must also beat that control on all days.
+- **Predictions (written now):**
+  - **P18.** Stage 1 fails in both families: + RL does not beat + RL-rand with a CI below 0. C3-hop already computes
+    what the learned key adds to a straight-line model.
+  - **P19.** If stage 2 runs, its all-days gain is smaller than RS-7's on B3: below 0.014 °C (Tmax) and 0.005 °C (WBGT)
+    in size.
+  - Heatwave days (11-14 clusters) are reported, with no rule.
+- **Reading rule.**
+  - If stage 1 fails in both families, the learned key adds nothing to our best model. For the paper: a learned key
+    fixes the search, but the network already has what the search finds.
+  - If stage 2 helps and passes its control, the learned key is a second working retrieval for C3-hop. It is reported
+    as exploratory: development folds, not the locked test.
+- **Code and outputs:**
+  - `retrieval_study/learned_key.py` gains a stage 1 mode (`--screen`) and a stage 2 mode (`--train`), with tests on
+    synthetic data.
+  - Results go to `retrieval_study/results/step8.{md,json}`.
+  - Nothing under the locked folders changes, and there is no new dependency.
+  - Time: stage 1 about 20 minutes; stage 2 about 4 hours of CPU per family (ten C3-hop runs took about an hour).
