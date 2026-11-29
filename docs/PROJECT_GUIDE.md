@@ -6,8 +6,8 @@
 > log at the end. Short forms are explained in [`GLOSSARY.md`](GLOSSARY.md); the original
 > plan is in [`PLAN_REVIEW_v5.md`](PLAN_REVIEW_v5.md) (historical).
 >
-> **Last updated:** 2026-11-29 (the 2027 season dropped; the teammate's station analyses and warning trigger rerun
-> as proposals A8 and A9, §12; retrieval study on the branch `retrieval-improvements`, §9.2)
+> **Last updated:** 2026-11-29 (step 7, a learned retrieval key, §9.2; the 2027 season dropped; the teammate's
+> station analyses and warning trigger rerun as proposals A8 and A9, §12)
 
 ## Final state at a glance (2026-10-25)
 
@@ -1257,6 +1257,24 @@ against the saved documents; details in `sources/PHASE6_PART_D_RESULT.md`):
   the information principle again.
 - Report: `retrieval_study/results/step5.md`.
 
+**Step 7: a learned retrieval key (2026-11-29; pre-registered, development folds)**
+- **The test:** the standard RAG technique we had not tried, a retriever trained for the job.
+  - A small network turns each 14-day window into 16 numbers. It is trained so that windows whose next 5 days really
+    matched land close together.
+  - Each window is looked up with a network that never trained on its year.
+  - It is added to the step 1 ladder, beside random past windows.
+- **It finds the right windows far better.** It ranks the truly matching windows at the 72nd (Tmax) and 76th (WBGT)
+  percentile, against the 52nd–60th for our hand-made keys (50 = chance).
+- **It helps the straight-line model even when that model sees everything** (B3): −0.014 °C (Tmax) and −0.005 °C
+  (WBGT). That is small, but both CIs are below 0.
+  - With Delhi's inputs but not the region (B2): −0.060 and −0.075 °C.
+  - Random windows add nothing. Heatwave days show no gain.
+- **So our step 2 argument was wrong as stated.** We had said a key learned on the same inputs could add nothing.
+  - A likely reason it can, not yet tested: averaging the 20 most similar windows is a nonlinear function of the
+    inputs, which a straight-line model cannot build.
+  - C3-hop is a network and may already have it. That is the next test (step 8).
+- Report: `retrieval_study/results/step7.md`.
+
 **What this means for the paper:**
 - **The contribution is the explanation.** It is backed by three main kinds of evidence (the information ladder, the
   positive control and the oracle analogues) and one contrast case (the forecast-keyed analogue ensemble, which works).
@@ -1265,6 +1283,8 @@ against the saved documents; details in `sources/PHASE6_PART_D_RESULT.md`):
   history, which is what our graph does.
 - **Why it doesn't help ours:** Delhi's daily heat, 1–5 days ahead, from inputs that already include the season and
   the region, is not such a case.
+- **One exception, being tested:** a key learned for the job (step 7) finds the right windows. It helps the
+  straight-line model a little even with every input. Whether it helps C3-hop is step 8.
 - **What could help heatwave days:** information that tells a coming heatwave apart. The upper-air pattern is the
   only candidate that showed any. Given to C3-hop directly (step 4), it cuts the error in both families and, for
   Tmax, on heatwave days too (fragile; to be confirmed). It keeps its all-day gain on 2019–2021 (step 6,
@@ -1334,19 +1354,29 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
 `KNOWN_DEVIATIONS.md`, and the test lock and test outputs now checked automatically.
 - **The retrieval study** (§9.2), on the branch `retrieval-improvements`: why retrieval did not help, and what could.
   This is the mentor's priority (2026-11-09).
-  - Done: steps 1, 2, 4 (C3-hop given the upper-air pattern directly, with its shuffled-year check in both families)
-    and 5 (the analogue ensemble keyed on ECMWF's forecast), and the one-page note for the mentor (Claude Docs,
-    "Retrieval study: one-page note").
+  - Done:
+    - steps 1 and 2;
+    - step 4: C3-hop given the upper-air pattern directly, with its shuffled-year check in both families;
+    - step 5: the analogue ensemble keyed on ECMWF's forecast;
+    - step 7: a learned retrieval key;
+    - the one-page note for the mentor (Claude Docs, "Retrieval study: one-page note");
+    - the mentor doc of every retrieval technique tried (Claude Docs, "Retrieval techniques tried: algorithms and
+      results", 2026-11-29).
   - Step 4 is not retrieval. The 500 hPa data we have end in 2021, so testing it on 2022–2026 needs fresh
     upper-air data.
   - Step 6 (2026-11-24, pre-registered, descriptive): on 2019–2021 the upper-air input keeps its all-day gain,
     about 4% in both families (WBGT −0.089 °C, Tmax −0.083 °C; 9 clusters, fragile).
   - The 2027 season (P3-6) was dropped on 2026-11-29: there is not enough time to wait for it. So the upper-air
     model stays a descriptive result, and the 2019–2026 test remains the only locked test.
+  - Step 7 (2026-11-29, pre-registered): a learned retrieval key finds far better-matching windows. It helps the
+    straight-line testbed even with every input (Tmax −0.014, WBGT −0.005 °C), so the "nothing left to add" argument
+    failed as written.
+  - **Next, step 8: the learned key with C3-hop.** First a quick screen on C3-hop's saved forecasts against a random
+    add-on; C3-hop is trained with it only if the screen passes.
   - Next, from the journal plan (Claude Docs, "Research Positioning and Journal Plan") and the heat-stress proposal
     (2026-11-22):
-    - repeating the retrieval experiments for cities that `experiments-v2` has not analysed (Jaipur and Nagpur, for
-      example), so their 2019–2026 years stay a clean test;
+    - more cities (Jaipur and Nagpur): set aside by the user on 2026-11-29, so "one city only" stays a stated
+      limitation;
     - a pre-registered prediction at longer leads: weekly-mean anomalies 2–3 weeks ahead, against climatology,
       damped persistence and a Ratnam-style baseline. GNA (Uhse 2026, arXiv 2609.36281) already states the
       principle on benchmark data, so ours is its pre-registered physical test.
@@ -1382,7 +1412,7 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
   1. Step 6 (done).
   2. The station rebuild for Safdarjung, Palam, Ahmedabad and Chennai (P3-7): done (2026-11-27), with the
      Safdarjung station check rerun and the humidity check.
-  3. More cities (ones `experiments-v2` has not analysed) and longer leads.
+  3. Step 8 (the learned key with C3-hop), then longer leads. More cities are set aside (2026-11-29).
   4. The ECMWF-based trigger: done (A9, 2026-11-29, above).
   5. The blend with ECMWF's forecasts.
   6. At submission: the merge into `main`, the licence check and the code release.
@@ -1491,4 +1521,4 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
 | 2026-11-24 | Step 6 (pre-registered, descriptive): on 2019–2021 the upper-air input keeps its all-day gain (WBGT −0.089 °C, Tmax −0.083 °C, about 4%; 9 clusters), larger than predicted. From the heat-stress proposal (2026-11-22): the lead paper stays the retrieval study; the second paper is on heat stress (humid-heat days the alerts miss, unsafe working hours); more cities named (Jaipur, Ahmedabad, Nagpur) and the longer-lead test specified; the station rebuild extended to hourly temperature, dew point and daily minima; the cost-loss value added to conformal ranges. New order of work in §12. The journal plan doc was brought up to date. Later: Anushka's `experiments-v2` study (three cities, its own test lock) already covers the heat-stress items and P3-4. So those were retired, and her study is now the second paper. The station rebuild (P3-7) was extended to Ahmedabad and Chennai. |
 | 2026-11-25 | Station rebuild (P3-7) pre-registered and built from NOAA's ISD reports for Safdarjung, Palam, Ahmedabad and Chennai. Safdarjung matches the public file on 1980–2008; its missing values from 2016 are filled from the next morning's 24-hour maximum (decided after the first results, and labelled so). Ahmedabad and Chennai are correct to 30 April 2013, when their 12-hour readings stop (840 days of 2011–2015, none after); Palam has only hourly readings, from 2002. |
 | 2026-11-27 | The Safdarjung station check rerun on the rebuilt record (post-test, descriptive): the ranking of our models does not change when the station is the truth; ERA5 explains 22% of C3-hop's 2.22 °C cold bias on the station's heatwave days, not 76%; ERA5 is 0.88 °C colder than the station in 2019–2025, after a step in 2011 whose cause is unknown. The humidity check (descriptive, using Safdarjung's 3-hourly readings by a change written before any value was read): ERA5 − station went from +0.01 °C in the 1990s to −0.49 °C in 2002–2011 (change −0.50 °C [−0.83, −0.20]), so the station shows ERA5's humidity jump around 2000–01 too, and a bigger one. Palam's dew point is not usable (a 4.3 °C jump when its reports change type in 2016). |
-| 2026-11-29 | The 2027 season (P3-6) dropped: not enough time. For Anushka's study, on the branch `v2-station-fix` (hers untouched), two proposed amendments. A8 reruns her station analyses on the rebuilt records: her window test has its 12 seasons back, and its decision is unchanged under her Holm rule (p 0.047, adjusted 0.094). A9 runs her warning trigger on ECMWF's WBGT forecasts (2024–2026, descriptive): the same miss rate with fewer false alarms, ahead of C3-hop and persistence at leads 2–5. Checked: the tuned Delhi-only LSTM, the full-input ridge and Chronos-2 with extra inputs have not been run. |
+| 2026-11-29 | The 2027 season (P3-6) dropped: not enough time. For Anushka's study, on the branch `v2-station-fix` (hers untouched), two proposed amendments. A8 reruns her station analyses on the rebuilt records: her window test has its 12 seasons back, and its decision is unchanged under her Holm rule (p 0.047, adjusted 0.094). A9 runs her warning trigger on ECMWF's WBGT forecasts (2024–2026, descriptive): the same miss rate with fewer false alarms, ahead of C3-hop and persistence at leads 2–5. Checked: the tuned Delhi-only LSTM, the full-input ridge and Chronos-2 with extra inputs have not been run. More cities set aside. Step 7 (pre-registered): a learned retrieval key ranks the truly matching windows at the 72nd–76th percentile (hand-made keys: 52nd–60th). It helps the straight-line testbed even with every input (Tmax −0.014, WBGT −0.005 °C; CIs below 0), so the step 2 argument failed as written. Step 8 tests it with C3-hop. |
