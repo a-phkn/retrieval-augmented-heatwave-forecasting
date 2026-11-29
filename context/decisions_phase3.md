@@ -438,6 +438,9 @@ Rules for this file:
     models, the P3-2 variants only if P3-2 has run, and the rebuilt ISD station record in place of GHCN. The upper-air
     model also needs 500 hPa data for 2027.
   - If not kept, a DROPPED line is added here.
+- **DROPPED 2026-11-29 (user), before any P3-6 code or freeze: the 2027 season is not run.** There is not enough
+  time to wait for it. So no new season confirms anything: the upper-air model's evidence stays the development years
+  (RS-4) and the descriptive 2019-2021 check (RS-6), and the 2019-2026 test remains the only locked test.
 
 **P3-7: Station records rebuilt from NOAA ISD (Safdarjung, Palam), and a dating check of the experiments-v2 station
 files (Ahmedabad, Chennai). PRE-REGISTERED 2026-11-25 (user approved; drafted 2026-11-24, revised 2026-11-25):
