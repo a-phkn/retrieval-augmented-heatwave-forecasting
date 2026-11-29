@@ -88,13 +88,33 @@ def run(out_dir: Path = OUT_DIR, folder: Path = ISD_DIR) -> dict[str, dict]:
 # ------------------------------------------------------------------ comparison report
 
 
+def h_a_holm(h_a: dict, family: dict) -> dict:
+    """H-A's decision as the study makes it (A2.2, A2.5): the two-sided jackknife p of the primary difference
+    (moderate work, acclimatised), Holm-corrected with the registered p-values of H-C and E5, which read no station
+    data. Supported if rejected and the difference is positive. No test below 5 clusters."""
+    from scipy import stats as sp_stats
+
+    from v2.calibration_v2 import holm
+
+    d = h_a["moderate/acclimatised"]["primary_diff"]
+    se = d.get("se")
+    if se is None or se != se or not se > 0 or d["n_clusters"] < 5:
+        return {"p": None, "p_holm": None, "supported": None, "n_clusters": d["n_clusters"]}
+    p = float(2 * sp_stats.t.sf(abs(d["estimate"] / se), d["n_clusters"] - 1))
+    h = holm({"H-A": p, "H-C": family["H-C"]["p"], "E5": family["E5"]["p"]})["H-A"]
+    return {"p": p, "p_holm": h["p_holm"], "supported": bool(h["reject"] and d["estimate"] > 0),
+            "n_clusters": d["n_clusters"]}
+
+
 def _three(versions: list[dict | None], f) -> str:
     """f applied to the registered, A7 and A8 versions, joined; '-' for a version that is missing."""
     return " / ".join("-" if v is None else f(v) for v in versions)
 
 
-def comparison(orig: dict[str, dict], a7: dict[str, dict] | None, a8: dict[str, dict], info: dict[str, dict]) -> str:
+def comparison(orig: dict[str, dict], a7: dict[str, dict] | None, a8: dict[str, dict], info: dict[str, dict],
+               decisions: list[dict | None] | None = None) -> str:
     vs = [orig, a7, a8]
+    ends = [f"{c} on {info[c]['last']}" for c in CITY_IDS if c in info]
     pick = lambda name: [None if v is None else v[name] for v in vs]  # noqa: E731
     L = ["# Station records rebuilt from NOAA ISD: the registered numbers, A7 and A8", "",
          "Proposed amendment A8 (`docs/PROPOSED_A8_isd_station_records.md`). The study's code ran unchanged, reading "
@@ -107,7 +127,8 @@ def comparison(orig: dict[str, dict], a7: dict[str, dict] | None, a8: dict[str, 
          "- \"No CI\" means fewer than 5 year clusters remain, so no decision is possible. It is not a rejection.",
          "- H-A and A1 test on the alert days of 2007-2018. A7 keeps only 2007-2010. A8 keeps 2007-2018, with "
          "Safdarjung's values correctly dated.",
-         "- Ahmedabad's and Chennai's rebuilt records end in 2015, with about half the days of 2011-2015.", ""]
+         ("- The rebuilt city records end " + " and ".join(ends) + ", when their 12-hour readings give way to "
+          "24-hour ones." if ends else "- The rebuilt city records are not used here."), ""]
     w1 = "share_outside W1 12-4 pm (HAP p.155)"
     h = pick("h_a_delhi.json")
     L += ["## H-A, Delhi window test (`h_a_delhi.json`)", "",
@@ -118,6 +139,11 @@ def comparison(orig: dict[str, dict], a7: dict[str, dict] | None, a8: dict[str, 
         L.append(f"| {key} | {_three(rows, lambda r: str(r.get('alert_days')))} | "
                  f"{_three(rows, lambda r: ci(r.get('primary_diff')))} | {_three(rows, decision)} | "
                  f"{_three(rows, lambda r: num(get(r, w1, 'estimate'), '{:.2f}'))} |")
+    if decisions:
+        p = lambda r: "no test" if r["p"] is None else f"p {r['p']:.3f}, Holm {r['p_holm']:.3f}, supported {r['supported']}"  # noqa: E731
+        L += ["", "The Supported column is each row's 95% CI rule, before the Holm correction. H-A as the study decides "
+              "it (A2.2 and A2.5: the two-sided jackknife p of the primary row, moderate work acclimatised, "
+              "Holm-corrected with H-C's and E5's registered p-values): " + _three(decisions, p) + "."]
     sens = [None if v is None else v.get("sensitivity_alert_population", {}) for v in h]
     if sens[0]:
         L += ["", "Alert-population sensitivities:", "", "| Population | Alert days | Best window minus W1 |",
@@ -174,8 +200,12 @@ def main(argv: list[str] | None = None) -> int:
     info = run(OUT_DIR)
     load = lambda root: {n: json.loads((root / n).read_text(encoding="utf-8")) for n in OUTPUTS}  # noqa: E731
     a7 = load(A7_DIR) if all((A7_DIR / n).exists() for n in OUTPUTS) else None
-    (OUT_DIR / "comparison.md").write_text(comparison(load(ORIGINAL), a7, load(OUT_DIR), info) + "\n", encoding="utf-8")
-    (OUT_DIR / "records.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
+    orig, a8 = load(ORIGINAL), load(OUT_DIR)
+    family = json.loads((ORIGINAL / "h_c_e5.json").read_text(encoding="utf-8"))["holm"]
+    decisions = [None if v is None else h_a_holm(v["h_a_delhi.json"], family) for v in (orig, a7, a8)]
+    (OUT_DIR / "comparison.md").write_text(comparison(orig, a7, a8, info, decisions) + "\n", encoding="utf-8")
+    (OUT_DIR / "records.json").write_text(json.dumps({"records": info, "h_a_decision": dict(zip(
+        ("registered", "a7", "a8"), decisions))}, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {OUT_DIR.relative_to(REPO_ROOT).as_posix()}/ (4 JSON files, records.json and comparison.md)",
           flush=True)
     return 0

@@ -1,0 +1,1418 @@
+{
+  "h_a1": [
+    {
+      "work": "light",
+      "level": "TLV",
+      "wbgt": "wbgt",
+      "alert_days": 1355,
+      "rest_hours_per_alert_day": 4.314575645756458,
+      "best_past_window": "10-14",
+      "diff_best_minus_W1": {
+        "estimate": 0.08917647058823525,
+        "se": 0.012584516458418278,
+        "ci_low": 0.06147813661632763,
+        "ci_high": 0.11687480456014286,
+        "n_clusters": 12,
+        "n_unsafe_hours": 2667
+      },
+      "share_rest_outside W1 12-4 pm (HAP p.155)": {
+        "estimate": 0.531066923241394,
+        "se": 0.005521685142872638,
+        "ci_low": 0.5199071812861144,
+        "ci_high": 0.5422266651966737,
+        "n_clusters": 41,
+        "n_unsafe_hours": 7441
+      },
+      "share_rest_outside W2 1-5 pm (HAP p.81)": {
+        "estimate": 0.6442163780200983,
+        "se": 0.006586196021885369,
+        "ci_low": 0.6309051793245327,
+        "ci_high": 0.657527576715664,
+        "n_clusters": 41,
+        "n_unsafe_hours": 7441
+      },
+      "share_rest_outside W3 12-3 pm (IMD public)": {
+        "estimate": 0.6047038700021381,
+        "se": 0.004849848379840237,
+        "ci_low": 0.5949019607949263,
+        "ci_high": 0.6145057792093499,
+        "n_clusters": 41,
+        "n_unsafe_hours": 7441
+      }
+    },
+    {
+      "work": "light",
+      "level": "TLV",
+      "wbgt": "wbgt_shade",
+      "alert_days": 1355,
+      "rest_hours_per_alert_day": 0.6522140221402214,
+      "best_past_window": "11-15",
+      "diff_best_minus_W1": {
+        "estimate": 0.013959390862944177,
+        "se": 0.013166045069032841,
+        "ci_low": -0.015376385682370208,
+        "ci_high": 0.04329516740825856,
+        "n_clusters": 11,
+        "n_unsafe_hours": 652
+      },
+      "share_rest_outside W1 12-4 pm (HAP p.155)": {
+        "estimate": 0.364922206506365,
+        "se": 0.01661398044330599,
+        "ci_low": 0.3313172591180216,
+        "ci_high": 0.39852715389470833,
+        "n_clusters": 40,
+        "n_unsafe_hours": 1494
+      },
+      "share_rest_outside W2 1-5 pm (HAP p.81)": {
+        "estimate": 0.5125884016973126,
+        "se": 0.012682851837649164,
+        "ci_low": 0.48693491244512804,
+        "ci_high": 0.538241890949497,
+        "n_clusters": 40,
+        "n_unsafe_hours": 1494
+      },
+      "share_rest_outside W3 12-3 pm (IMD public)": {
+        "estimate": 0.45912305516265917,
+        "se": 0.016900600269104202,
+        "ci_low": 0.42493836445517125,
+        "ci_high": 0.4933077458701471,
+        "n_clusters": 40,
+        "n_unsafe_hours": 1494
+      }
+    },
+    {
+      "work": "moderate",
+      "level": "TLV",
+      "wbgt": "wbgt",
+      "alert_days": 1355,
+      "rest_hours_per_alert_day": 8.029151291512916,
+      "best_past_window": "10-14",
+      "diff_best_minus_W1": {
+        "estimate": 0.02506418051614645,
+        "se": 0.004499392630405689,
+        "ci_low": 0.015161084107197844,
+        "ci_high": 0.034967276925095055,
+        "n_clusters": 12,
+        "n_unsafe_hours": 4827
+      },
+      "share_rest_outside W1 12-4 pm (HAP p.155)": {
+        "estimate": 0.5952479433797508,
+        "se": 0.002790458049020757,
+        "ci_low": 0.5896082172891929,
+        "ci_high": 0.6008876694703088,
+        "n_clusters": 41,
+        "n_unsafe_hours": 14587
+      },
+      "share_rest_outside W2 1-5 pm (HAP p.81)": {
+        "estimate": 0.6383565421205019,
+        "se": 0.002692229384134267,
+        "ci_low": 0.6329153435671687,
+        "ci_high": 0.643797740673835,
+        "n_clusters": 41,
+        "n_unsafe_hours": 14587
+      },
+      "share_rest_outside W3 12-3 pm (IMD public)": {
+        "estimate": 0.6814651408612529,
+        "se": 0.0026222444361168424,
+        "ci_low": 0.6761653871640496,
+        "ci_high": 0.6867648945584561,
+        "n_clusters": 41,
+        "n_unsafe_hours": 14587
+      }
+    },
+    {
+      "work": "moderate",
+      "level": "TLV",
+      "wbgt": "wbgt_shade",
+      "alert_days": 1355,
+      "rest_hours_per_alert_day": 3.90479704797048,
+      "best_past_window": "11-15",
+      "diff_best_minus_W1": {
+        "estimate": 0.003358739180984338,
+        "se": 0.0032975951733724765,
+        "ci_low": -0.0038992188595982974,
+        "ci_high": 0.010616697221566974,
+        "n_clusters": 12,
+        "n_unsafe_hours": 3454
+      },
+      "share_rest_outside W1 12-4 pm (HAP p.155)": {
+        "estimate": 0.5456435456435457,
+        "se": 0.005012089457338545,
+        "ci_low": 0.5355137349873053,
+        "ci_high": 0.5557733562997861,
+        "n_clusters": 41,
+        "n_unsafe_hours": 9861
+      },
+      "share_rest_outside W2 1-5 pm (HAP p.81)": {
+        "estimate": 0.5895860895860896,
+        "se": 0.004846958250491351,
+        "ci_low": 0.5797900215481796,
+        "ci_high": 0.5993821576239996,
+        "n_clusters": 41,
+        "n_unsafe_hours": 9861
+      },
+      "share_rest_outside W3 12-3 pm (IMD public)": {
+        "estimate": 0.6419391419391419,
+        "se": 0.0042198943122540656,
+        "ci_low": 0.6334104173949519,
+        "ci_high": 0.650467866483332,
+        "n_clusters": 41,
+        "n_unsafe_hours": 9861
+      }
+    },
+    {
+      "work": "heavy",
+      "level": "TLV",
+      "wbgt": "wbgt",
+      "alert_days": 1355,
+      "rest_hours_per_alert_day": 10.536162361623616,
+      "best_past_window": "10-14",
+      "diff_best_minus_W1": {
+        "estimate": 0.011195606252640489,
+        "se": 0.002406153462960694,
+        "ci_low": 0.005899698187760895,
+        "ci_high": 0.016491514317520082,
+        "n_clusters": 12,
+        "n_unsafe_hours": 6540
+      },
+      "share_rest_outside W1 12-4 pm (HAP p.155)": {
+        "estimate": 0.6543445522361924,
+        "se": 0.0014477606312059347,
+        "ci_low": 0.6514185188534077,
+        "ci_high": 0.657270585618977,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      },
+      "share_rest_outside W2 1-5 pm (HAP p.81)": {
+        "estimate": 0.6743424508808181,
+        "se": 0.0014549223872454464,
+        "ci_low": 0.6714019430491507,
+        "ci_high": 0.6772829587124856,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      },
+      "share_rest_outside W3 12-3 pm (IMD public)": {
+        "estimate": 0.7344762371729765,
+        "se": 0.0013175089439373393,
+        "ci_low": 0.7318134522698764,
+        "ci_high": 0.7371390220760766,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      }
+    },
+    {
+      "work": "heavy",
+      "level": "TLV",
+      "wbgt": "wbgt_shade",
+      "alert_days": 1355,
+      "rest_hours_per_alert_day": 7.5761992619926195,
+      "best_past_window": "11-15",
+      "diff_best_minus_W1": {
+        "estimate": 0.0009333046162682268,
+        "se": 0.0016163390137718487,
+        "ci_low": -0.0026242335667207672,
+        "ci_high": 0.004490842799257221,
+        "n_clusters": 12,
+        "n_unsafe_hours": 6540
+      },
+      "share_rest_outside W1 12-4 pm (HAP p.155)": {
+        "estimate": 0.649587219638117,
+        "se": 0.001837273984251035,
+        "ci_low": 0.6458739504032973,
+        "ci_high": 0.6533004888729368,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      },
+      "share_rest_outside W2 1-5 pm (HAP p.81)": {
+        "estimate": 0.6671212527092516,
+        "se": 0.0022827737650227406,
+        "ci_low": 0.6625075948311273,
+        "ci_high": 0.6717349105873759,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      },
+      "share_rest_outside W3 12-3 pm (IMD public)": {
+        "estimate": 0.7301707132942065,
+        "se": 0.0013204409677109654,
+        "ci_low": 0.7275020025500136,
+        "ci_high": 0.7328394240383993,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      }
+    },
+    {
+      "work": "very_heavy",
+      "level": "TLV",
+      "wbgt": "wbgt",
+      "alert_days": 1355,
+      "rest_hours_per_alert_day": 12.064760147601476,
+      "best_past_window": "10-14",
+      "diff_best_minus_W1": {
+        "estimate": 0.006398281337567757,
+        "se": 0.001276598960483496,
+        "ci_low": 0.0035885059701551703,
+        "ci_high": 0.009208056704980344,
+        "n_clusters": 12,
+        "n_unsafe_hours": 6540
+      },
+      "share_rest_outside W1 12-4 pm (HAP p.155)": {
+        "estimate": 0.6860271291156275,
+        "se": 0.0008554336792604675,
+        "ci_low": 0.684298233158435,
+        "ci_high": 0.68775602507282,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      },
+      "share_rest_outside W2 1-5 pm (HAP p.81)": {
+        "estimate": 0.6979400834977291,
+        "se": 0.0010284384651360003,
+        "ci_low": 0.6958615318253983,
+        "ci_high": 0.7000186351700598,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      },
+      "share_rest_outside W3 12-3 pm (IMD public)": {
+        "estimate": 0.760670428652261,
+        "se": 0.0007295277430492024,
+        "ci_low": 0.7591959980842385,
+        "ci_high": 0.7621448592202834,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      }
+    },
+    {
+      "work": "very_heavy",
+      "level": "TLV",
+      "wbgt": "wbgt_shade",
+      "alert_days": 1355,
+      "rest_hours_per_alert_day": 10.013468634686348,
+      "best_past_window": "11-15",
+      "diff_best_minus_W1": {
+        "estimate": 0.0013895836807292783,
+        "se": 0.0008292579999710006,
+        "ci_low": -0.0004356008710941666,
+        "ci_high": 0.0032147682325527234,
+        "n_clusters": 12,
+        "n_unsafe_hours": 6540
+      },
+      "share_rest_outside W1 12-4 pm (HAP p.155)": {
+        "estimate": 0.6899010557735891,
+        "se": 0.0012806751810459742,
+        "ci_low": 0.687312714682201,
+        "ci_high": 0.6924893968649771,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      },
+      "share_rest_outside W2 1-5 pm (HAP p.81)": {
+        "estimate": 0.6995927993661674,
+        "se": 0.001436514077967694,
+        "ci_low": 0.6966894961153584,
+        "ci_high": 0.7024961026169764,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      },
+      "share_rest_outside W3 12-3 pm (IMD public)": {
+        "estimate": 0.7635288264883091,
+        "se": 0.0009991306614149811,
+        "ci_low": 0.7615095080968228,
+        "ci_high": 0.7655481448797954,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      }
+    },
+    {
+      "work": "light",
+      "level": "AL",
+      "wbgt": "wbgt",
+      "alert_days": 1355,
+      "rest_hours_per_alert_day": 9.19151291512915,
+      "best_past_window": "10-14",
+      "diff_best_minus_W1": {
+        "estimate": 0.014844402050792904,
+        "se": 0.0034734735400541914,
+        "ci_low": 0.0071993383351626585,
+        "ci_high": 0.02248946576642315,
+        "n_clusters": 12,
+        "n_unsafe_hours": 4827
+      },
+      "share_rest_outside W1 12-4 pm (HAP p.155)": {
+        "estimate": 0.6063069573246618,
+        "se": 0.0030716841747773786,
+        "ci_low": 0.600098852032226,
+        "ci_high": 0.6125150626170975,
+        "n_clusters": 41,
+        "n_unsafe_hours": 14587
+      },
+      "share_rest_outside W2 1-5 pm (HAP p.81)": {
+        "estimate": 0.6377213055522101,
+        "se": 0.0026209259299061786,
+        "ci_low": 0.6324242166554611,
+        "ci_high": 0.643018394448959,
+        "n_clusters": 41,
+        "n_unsafe_hours": 14587
+      },
+      "share_rest_outside W3 12-3 pm (IMD public)": {
+        "estimate": 0.694508009153318,
+        "se": 0.0028647947144277036,
+        "ci_low": 0.6887180430577087,
+        "ci_high": 0.7002979752489273,
+        "n_clusters": 41,
+        "n_unsafe_hours": 14587
+      }
+    },
+    {
+      "work": "light",
+      "level": "AL",
+      "wbgt": "wbgt_shade",
+      "alert_days": 1355,
+      "rest_hours_per_alert_day": 4.998523985239852,
+      "best_past_window": "11-15",
+      "diff_best_minus_W1": {
+        "estimate": 0.004384176182708033,
+        "se": 0.0032806642345760153,
+        "ci_low": -0.002836517112837172,
+        "ci_high": 0.011604869478253238,
+        "n_clusters": 12,
+        "n_unsafe_hours": 3454
+      },
+      "share_rest_outside W1 12-4 pm (HAP p.155)": {
+        "estimate": 0.5535582459766721,
+        "se": 0.005587947454169246,
+        "ci_low": 0.5422645828947261,
+        "ci_high": 0.5648519090586182,
+        "n_clusters": 41,
+        "n_unsafe_hours": 9861
+      },
+      "share_rest_outside W2 1-5 pm (HAP p.81)": {
+        "estimate": 0.5922412520301196,
+        "se": 0.0049246027886593454,
+        "ci_low": 0.5822882585269266,
+        "ci_high": 0.6021942455333126,
+        "n_clusters": 41,
+        "n_unsafe_hours": 9861
+      },
+      "share_rest_outside W3 12-3 pm (IMD public)": {
+        "estimate": 0.6492691569467002,
+        "se": 0.004963617563365601,
+        "ci_low": 0.63923731164249,
+        "ci_high": 0.6593010022509104,
+        "n_clusters": 41,
+        "n_unsafe_hours": 9861
+      }
+    },
+    {
+      "work": "moderate",
+      "level": "AL",
+      "wbgt": "wbgt",
+      "alert_days": 1355,
+      "rest_hours_per_alert_day": 11.857380073800739,
+      "best_past_window": "10-14",
+      "diff_best_minus_W1": {
+        "estimate": 0.0026443783349860417,
+        "se": 0.0009497818496407013,
+        "ci_low": 0.0005539225786024699,
+        "ci_high": 0.0047348340913696135,
+        "n_clusters": 12,
+        "n_unsafe_hours": 5958
+      },
+      "share_rest_outside W1 12-4 pm (HAP p.155)": {
+        "estimate": 0.6691925871753777,
+        "se": 0.00219570764309869,
+        "ci_low": 0.6647548964936035,
+        "ci_high": 0.6736302778571518,
+        "n_clusters": 41,
+        "n_unsafe_hours": 18242
+      },
+      "share_rest_outside W2 1-5 pm (HAP p.81)": {
+        "estimate": 0.6762101856318172,
+        "se": 0.0016269818722282874,
+        "ci_low": 0.6729219326093823,
+        "ci_high": 0.6794984386542522,
+        "n_clusters": 41,
+        "n_unsafe_hours": 18242
+      },
+      "share_rest_outside W3 12-3 pm (IMD public)": {
+        "estimate": 0.7497782687849129,
+        "se": 0.0018851624778001002,
+        "ci_low": 0.7459682132943024,
+        "ci_high": 0.7535883242755235,
+        "n_clusters": 41,
+        "n_unsafe_hours": 18242
+      }
+    },
+    {
+      "work": "moderate",
+      "level": "AL",
+      "wbgt": "wbgt_shade",
+      "alert_days": 1355,
+      "rest_hours_per_alert_day": 9.591328413284133,
+      "best_past_window": "11-15",
+      "diff_best_minus_W1": {
+        "estimate": 0.00017192962347412077,
+        "se": 0.000977080117266919,
+        "ci_low": -0.001978609214850966,
+        "ci_high": 0.0023224684617992077,
+        "n_clusters": 12,
+        "n_unsafe_hours": 5547
+      },
+      "share_rest_outside W1 12-4 pm (HAP p.155)": {
+        "estimate": 0.6423391362893143,
+        "se": 0.0027836973717078168,
+        "ci_low": 0.6367130740372954,
+        "ci_high": 0.6479651985413332,
+        "n_clusters": 41,
+        "n_unsafe_hours": 16968
+      },
+      "share_rest_outside W2 1-5 pm (HAP p.81)": {
+        "estimate": 0.6520727132826777,
+        "se": 0.0023674800111450705,
+        "ci_low": 0.6472878576951103,
+        "ci_high": 0.656857568870245,
+        "n_clusters": 41,
+        "n_unsafe_hours": 16968
+      },
+      "share_rest_outside W3 12-3 pm (IMD public)": {
+        "estimate": 0.7282677695489084,
+        "se": 0.002302597178693917,
+        "ci_low": 0.7236140470572614,
+        "ci_high": 0.7329214920405553,
+        "n_clusters": 41,
+        "n_unsafe_hours": 16968
+      }
+    },
+    {
+      "work": "heavy",
+      "level": "AL",
+      "wbgt": "wbgt",
+      "alert_days": 1355,
+      "rest_hours_per_alert_day": 13.219926199261993,
+      "best_past_window": "10-14",
+      "diff_best_minus_W1": {
+        "estimate": 0.0007691650286300034,
+        "se": 0.0003371581356404585,
+        "ci_low": 2.7084975481190317e-05,
+        "ci_high": 0.0015112450817788164,
+        "n_clusters": 12,
+        "n_unsafe_hours": 6540
+      },
+      "share_rest_outside W1 12-4 pm (HAP p.155)": {
+        "estimate": 0.6987523027968514,
+        "se": 0.001407429049975431,
+        "ci_low": 0.6959077825803439,
+        "ci_high": 0.7015968230133589,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      },
+      "share_rest_outside W2 1-5 pm (HAP p.81)": {
+        "estimate": 0.7016552224641321,
+        "se": 0.0011050192086249728,
+        "ci_low": 0.6994218953357645,
+        "ci_high": 0.7038885495924998,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      },
+      "share_rest_outside W3 12-3 pm (IMD public)": {
+        "estimate": 0.7733908334728967,
+        "se": 0.001149874302570466,
+        "ci_low": 0.771066850818026,
+        "ci_high": 0.7757148161277675,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      }
+    },
+    {
+      "work": "heavy",
+      "level": "AL",
+      "wbgt": "wbgt_shade",
+      "alert_days": 1355,
+      "rest_hours_per_alert_day": 11.909040590405905,
+      "best_past_window": "11-15",
+      "diff_best_minus_W1": {
+        "estimate": 0.000705351264929932,
+        "se": 0.00041278545488970353,
+        "ci_low": -0.00020318339558398203,
+        "ci_high": 0.0016138859254438461,
+        "n_clusters": 12,
+        "n_unsafe_hours": 6540
+      },
+      "share_rest_outside W1 12-4 pm (HAP p.155)": {
+        "estimate": 0.6865075061583032,
+        "se": 0.001379948642058284,
+        "ci_low": 0.6837185259179527,
+        "ci_high": 0.6892964863986538,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      },
+      "share_rest_outside W2 1-5 pm (HAP p.81)": {
+        "estimate": 0.6905820564859715,
+        "se": 0.0012142881930851893,
+        "ci_low": 0.6881278885021875,
+        "ci_high": 0.6930362244697554,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      },
+      "share_rest_outside W3 12-3 pm (IMD public)": {
+        "estimate": 0.7632732737385162,
+        "se": 0.0011181360258113796,
+        "ci_low": 0.7610134365337339,
+        "ci_high": 0.7655331109432985,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      }
+    },
+    {
+      "work": "very_heavy",
+      "level": "AL",
+      "wbgt": "wbgt",
+      "alert_days": 1355,
+      "rest_hours_per_alert_day": 13.90110701107011,
+      "best_past_window": "11-15",
+      "diff_best_minus_W1": {
+        "estimate": 4.0861357414267996e-05,
+        "se": 4.0838986781300346e-05,
+        "ci_low": -4.902464644455267e-05,
+        "ci_high": 0.00013074736127308866,
+        "n_clusters": 12,
+        "n_unsafe_hours": 6540
+      },
+      "share_rest_outside W1 12-4 pm (HAP p.155)": {
+        "estimate": 0.712399129326821,
+        "se": 0.0009715120735889667,
+        "ci_low": 0.710435630183505,
+        "ci_high": 0.7143626284701371,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      },
+      "share_rest_outside W2 1-5 pm (HAP p.81)": {
+        "estimate": 0.7130494797196857,
+        "se": 0.0008632405860435496,
+        "ci_low": 0.7113048054153195,
+        "ci_high": 0.7147941540240519,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      },
+      "share_rest_outside W3 12-3 pm (IMD public)": {
+        "estimate": 0.7841898492248885,
+        "se": 0.0007614511849919008,
+        "ci_low": 0.7826508989739819,
+        "ci_high": 0.7857287994757952,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      }
+    },
+    {
+      "work": "very_heavy",
+      "level": "AL",
+      "wbgt": "wbgt_shade",
+      "alert_days": 1355,
+      "rest_hours_per_alert_day": 13.121033210332103,
+      "best_past_window": "11-15",
+      "diff_best_minus_W1": {
+        "estimate": 0.0001294219154443499,
+        "se": 0.00027283678130974166,
+        "ci_low": -0.0004710877913455593,
+        "ci_high": 0.0007299316222342591,
+        "n_clusters": 12,
+        "n_unsafe_hours": 6540
+      },
+      "share_rest_outside W1 12-4 pm (HAP p.155)": {
+        "estimate": 0.7036531863434389,
+        "se": 0.0009106232782029435,
+        "ci_low": 0.7018127480460229,
+        "ci_high": 0.7054936246408549,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      },
+      "share_rest_outside W2 1-5 pm (HAP p.81)": {
+        "estimate": 0.7059030316665729,
+        "se": 0.0008053761755336526,
+        "ci_low": 0.7042753056982628,
+        "ci_high": 0.7075307576348829,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      },
+      "share_rest_outside W3 12-3 pm (IMD public)": {
+        "estimate": 0.7768997131447213,
+        "se": 0.0007457330785512005,
+        "ci_low": 0.7753925303719241,
+        "ci_high": 0.7784068959175184,
+        "n_clusters": 41,
+        "n_unsafe_hours": 20325
+      }
+    }
+  ],
+  "h_e1": [
+    {
+      "work": "light",
+      "level": "TLV",
+      "wbgt": "wbgt",
+      "trigger": "MHT 45.27/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 367.7321937321937,
+      "share_rest_hours_on_days_not_counted": 0.9920762508328556,
+      "share_seasons_paid": 0.19943019943019943,
+      "share_top_quartile_rest_seasons_unpaid": 0.7386363636363636,
+      "spearman_season_rest_vs_paid_days": 0.11160383922485913,
+      "spearman_ci95_year_jackknife": [
+        -0.16689671120328858,
+        0.3901043896530068
+      ]
+    },
+    {
+      "work": "light",
+      "level": "TLV",
+      "wbgt": "wbgt",
+      "trigger": "MHT 46.53/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 367.7321937321937,
+      "share_rest_hours_on_days_not_counted": 0.9994964129104235,
+      "share_seasons_paid": 0.02564102564102564,
+      "share_top_quartile_rest_seasons_unpaid": 0.9772727272727273,
+      "spearman_season_rest_vs_paid_days": 0.00738245290352425,
+      "spearman_ci95_year_jackknife": [
+        -0.1573002829011145,
+        0.17206518870816298
+      ]
+    },
+    {
+      "work": "light",
+      "level": "TLV",
+      "wbgt": "wbgt",
+      "trigger": "MHT 47/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 367.7321937321937,
+      "share_rest_hours_on_days_not_counted": 1.0,
+      "share_seasons_paid": 0.0,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": NaN,
+      "spearman_ci95_year_jackknife": [
+        NaN,
+        NaN
+      ]
+    },
+    {
+      "work": "light",
+      "level": "TLV",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 45.27/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 80.55698005698005,
+      "share_rest_hours_on_days_not_counted": 0.9951371328535304,
+      "share_seasons_paid": 0.19943019943019943,
+      "share_top_quartile_rest_seasons_unpaid": 0.6363636363636364,
+      "spearman_season_rest_vs_paid_days": 0.13536838527586723,
+      "spearman_ci95_year_jackknife": [
+        -0.172098202238867,
+        0.44283497279060147
+      ]
+    },
+    {
+      "work": "light",
+      "level": "TLV",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 46.53/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 80.55698005698005,
+      "share_rest_hours_on_days_not_counted": 0.9998408516206609,
+      "share_seasons_paid": 0.02564102564102564,
+      "share_top_quartile_rest_seasons_unpaid": 0.9772727272727273,
+      "spearman_season_rest_vs_paid_days": 0.0008894580192044743,
+      "spearman_ci95_year_jackknife": [
+        -0.15413056473430534,
+        0.1559094807727143
+      ]
+    },
+    {
+      "work": "light",
+      "level": "TLV",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 47/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 80.55698005698005,
+      "share_rest_hours_on_days_not_counted": 1.0,
+      "share_seasons_paid": 0.0,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": NaN,
+      "spearman_ci95_year_jackknife": [
+        NaN,
+        NaN
+      ]
+    },
+    {
+      "work": "moderate",
+      "level": "TLV",
+      "wbgt": "wbgt",
+      "trigger": "MHT 45.27/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 710.0206552706553,
+      "share_rest_hours_on_days_not_counted": 0.9931405229774424,
+      "share_seasons_paid": 0.19943019943019943,
+      "share_top_quartile_rest_seasons_unpaid": 0.7159090909090909,
+      "spearman_season_rest_vs_paid_days": 0.13462843028355295,
+      "spearman_ci95_year_jackknife": [
+        -0.13751575432982102,
+        0.40677261489692695
+      ]
+    },
+    {
+      "work": "moderate",
+      "level": "TLV",
+      "wbgt": "wbgt",
+      "trigger": "MHT 46.53/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 710.0206552706553,
+      "share_rest_hours_on_days_not_counted": 0.9996248253281023,
+      "share_seasons_paid": 0.02564102564102564,
+      "share_top_quartile_rest_seasons_unpaid": 0.9772727272727273,
+      "spearman_season_rest_vs_paid_days": 0.02632777106318369,
+      "spearman_ci95_year_jackknife": [
+        -0.09700892874370319,
+        0.14966447087007057
+      ]
+    },
+    {
+      "work": "moderate",
+      "level": "TLV",
+      "wbgt": "wbgt",
+      "trigger": "MHT 47/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 710.0206552706553,
+      "share_rest_hours_on_days_not_counted": 1.0,
+      "share_seasons_paid": 0.0,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": NaN,
+      "spearman_ci95_year_jackknife": [
+        NaN,
+        NaN
+      ]
+    },
+    {
+      "work": "moderate",
+      "level": "TLV",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 45.27/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 418.07336182336184,
+      "share_rest_hours_on_days_not_counted": 0.9932739895225521,
+      "share_seasons_paid": 0.19943019943019943,
+      "share_top_quartile_rest_seasons_unpaid": 0.7159090909090909,
+      "spearman_season_rest_vs_paid_days": 0.16127615648310556,
+      "spearman_ci95_year_jackknife": [
+        -0.09712802625945482,
+        0.41968033922566594
+      ]
+    },
+    {
+      "work": "moderate",
+      "level": "TLV",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 46.53/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 418.07336182336184,
+      "share_rest_hours_on_days_not_counted": 0.9995877166829933,
+      "share_seasons_paid": 0.02564102564102564,
+      "share_top_quartile_rest_seasons_unpaid": 0.9772727272727273,
+      "spearman_season_rest_vs_paid_days": 0.020546340551637746,
+      "spearman_ci95_year_jackknife": [
+        -0.11773040141298764,
+        0.15882308251626315
+      ]
+    },
+    {
+      "work": "moderate",
+      "level": "TLV",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 47/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 418.07336182336184,
+      "share_rest_hours_on_days_not_counted": 1.0,
+      "share_seasons_paid": 0.0,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": NaN,
+      "spearman_ci95_year_jackknife": [
+        NaN,
+        NaN
+      ]
+    },
+    {
+      "work": "heavy",
+      "level": "TLV",
+      "wbgt": "wbgt",
+      "trigger": "MHT 45.27/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 954.3632478632478,
+      "share_rest_hours_on_days_not_counted": 0.9938242858187691,
+      "share_seasons_paid": 0.19943019943019943,
+      "share_top_quartile_rest_seasons_unpaid": 0.7272727272727273,
+      "spearman_season_rest_vs_paid_days": 0.14249349277221754,
+      "spearman_ci95_year_jackknife": [
+        -0.12632440692656657,
+        0.4113113924710017
+      ]
+    },
+    {
+      "work": "heavy",
+      "level": "TLV",
+      "wbgt": "wbgt",
+      "trigger": "MHT 46.53/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 954.3632478632478,
+      "share_rest_hours_on_days_not_counted": 0.9996768478259247,
+      "share_seasons_paid": 0.02564102564102564,
+      "share_top_quartile_rest_seasons_unpaid": 0.9886363636363636,
+      "spearman_season_rest_vs_paid_days": 0.019212198580913,
+      "spearman_ci95_year_jackknife": [
+        -0.10245845860149283,
+        0.14088285576331883
+      ]
+    },
+    {
+      "work": "heavy",
+      "level": "TLV",
+      "wbgt": "wbgt",
+      "trigger": "MHT 47/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 954.3632478632478,
+      "share_rest_hours_on_days_not_counted": 1.0,
+      "share_seasons_paid": 0.0,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": NaN,
+      "spearman_ci95_year_jackknife": [
+        NaN,
+        NaN
+      ]
+    },
+    {
+      "work": "heavy",
+      "level": "TLV",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 45.27/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 747.9978632478633,
+      "share_rest_hours_on_days_not_counted": 0.9939410906036913,
+      "share_seasons_paid": 0.19943019943019943,
+      "share_top_quartile_rest_seasons_unpaid": 0.7159090909090909,
+      "spearman_season_rest_vs_paid_days": 0.1771713703362384,
+      "spearman_ci95_year_jackknife": [
+        -0.07106712051397115,
+        0.42540986118644797
+      ]
+    },
+    {
+      "work": "heavy",
+      "level": "TLV",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 46.53/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 747.9978632478633,
+      "share_rest_hours_on_days_not_counted": 0.9996714877036419,
+      "share_seasons_paid": 0.02564102564102564,
+      "share_top_quartile_rest_seasons_unpaid": 0.9772727272727273,
+      "spearman_season_rest_vs_paid_days": 0.03833551030833448,
+      "spearman_ci95_year_jackknife": [
+        -0.0803510087461839,
+        0.15702202936285284
+      ]
+    },
+    {
+      "work": "heavy",
+      "level": "TLV",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 47/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 747.9978632478633,
+      "share_rest_hours_on_days_not_counted": 1.0,
+      "share_seasons_paid": 0.0,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": NaN,
+      "spearman_ci95_year_jackknife": [
+        NaN,
+        NaN
+      ]
+    },
+    {
+      "work": "very_heavy",
+      "level": "TLV",
+      "wbgt": "wbgt",
+      "trigger": "MHT 45.27/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 1098.261396011396,
+      "share_rest_hours_on_days_not_counted": 0.9940796091206057,
+      "share_seasons_paid": 0.19943019943019943,
+      "share_top_quartile_rest_seasons_unpaid": 0.7159090909090909,
+      "spearman_season_rest_vs_paid_days": 0.1439702574430446,
+      "spearman_ci95_year_jackknife": [
+        -0.12707503590207675,
+        0.41501555078816593
+      ]
+    },
+    {
+      "work": "very_heavy",
+      "level": "TLV",
+      "wbgt": "wbgt",
+      "trigger": "MHT 46.53/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 1098.261396011396,
+      "share_rest_hours_on_days_not_counted": 0.9996951929331455,
+      "share_seasons_paid": 0.02564102564102564,
+      "share_top_quartile_rest_seasons_unpaid": 0.9886363636363636,
+      "spearman_season_rest_vs_paid_days": 0.03397721383100061,
+      "spearman_ci95_year_jackknife": [
+        -0.0750574603823973,
+        0.14301188804439852
+      ]
+    },
+    {
+      "work": "very_heavy",
+      "level": "TLV",
+      "wbgt": "wbgt",
+      "trigger": "MHT 47/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 1098.261396011396,
+      "share_rest_hours_on_days_not_counted": 1.0,
+      "share_seasons_paid": 0.0,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": NaN,
+      "spearman_ci95_year_jackknife": [
+        NaN,
+        NaN
+      ]
+    },
+    {
+      "work": "very_heavy",
+      "level": "TLV",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 45.27/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 957.1987179487179,
+      "share_rest_hours_on_days_not_counted": 0.9941945387590064,
+      "share_seasons_paid": 0.19943019943019943,
+      "share_top_quartile_rest_seasons_unpaid": 0.7159090909090909,
+      "spearman_season_rest_vs_paid_days": 0.16977075307382838,
+      "spearman_ci95_year_jackknife": [
+        -0.08341062102344665,
+        0.4229521271711034
+      ]
+    },
+    {
+      "work": "very_heavy",
+      "level": "TLV",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 46.53/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 957.1987179487179,
+      "share_rest_hours_on_days_not_counted": 0.9996837578790795,
+      "share_seasons_paid": 0.02564102564102564,
+      "share_top_quartile_rest_seasons_unpaid": 0.9772727272727273,
+      "spearman_season_rest_vs_paid_days": 0.024726838583675994,
+      "spearman_ci95_year_jackknife": [
+        -0.11712228040844264,
+        0.16657595757579463
+      ]
+    },
+    {
+      "work": "very_heavy",
+      "level": "TLV",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 47/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 957.1987179487179,
+      "share_rest_hours_on_days_not_counted": 1.0,
+      "share_seasons_paid": 0.0,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": NaN,
+      "spearman_ci95_year_jackknife": [
+        NaN,
+        NaN
+      ]
+    },
+    {
+      "work": "light",
+      "level": "AL",
+      "wbgt": "wbgt",
+      "trigger": "MHT 45.27/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 818.4522792022792,
+      "share_rest_hours_on_days_not_counted": 0.9933852983229586,
+      "share_seasons_paid": 0.19943019943019943,
+      "share_top_quartile_rest_seasons_unpaid": 0.7386363636363636,
+      "spearman_season_rest_vs_paid_days": 0.1361145933784404,
+      "spearman_ci95_year_jackknife": [
+        -0.13834497831283366,
+        0.41057416506971445
+      ]
+    },
+    {
+      "work": "light",
+      "level": "AL",
+      "wbgt": "wbgt",
+      "trigger": "MHT 46.53/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 818.4522792022792,
+      "share_rest_hours_on_days_not_counted": 0.9996484226447145,
+      "share_seasons_paid": 0.02564102564102564,
+      "share_top_quartile_rest_seasons_unpaid": 0.9886363636363636,
+      "spearman_season_rest_vs_paid_days": 0.027484100253779033,
+      "spearman_ci95_year_jackknife": [
+        -0.09135307302813152,
+        0.14632127353568958
+      ]
+    },
+    {
+      "work": "light",
+      "level": "AL",
+      "wbgt": "wbgt",
+      "trigger": "MHT 47/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 818.4522792022792,
+      "share_rest_hours_on_days_not_counted": 1.0,
+      "share_seasons_paid": 0.0,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": NaN,
+      "spearman_ci95_year_jackknife": [
+        NaN,
+        NaN
+      ]
+    },
+    {
+      "work": "light",
+      "level": "AL",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 45.27/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 532.3917378917379,
+      "share_rest_hours_on_days_not_counted": 0.9931717053879847,
+      "share_seasons_paid": 0.19943019943019943,
+      "share_top_quartile_rest_seasons_unpaid": 0.7191011235955056,
+      "spearman_season_rest_vs_paid_days": 0.16161842029761406,
+      "spearman_ci95_year_jackknife": [
+        -0.092998159264127,
+        0.4162349998593551
+      ]
+    },
+    {
+      "work": "light",
+      "level": "AL",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 46.53/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 532.3917378917379,
+      "share_rest_hours_on_days_not_counted": 0.9995705559227162,
+      "share_seasons_paid": 0.02564102564102564,
+      "share_top_quartile_rest_seasons_unpaid": 0.9775280898876404,
+      "spearman_season_rest_vs_paid_days": 0.02330363196441497,
+      "spearman_ci95_year_jackknife": [
+        -0.11204826968854821,
+        0.15865553361737816
+      ]
+    },
+    {
+      "work": "light",
+      "level": "AL",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 47/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 532.3917378917379,
+      "share_rest_hours_on_days_not_counted": 1.0,
+      "share_seasons_paid": 0.0,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": NaN,
+      "spearman_ci95_year_jackknife": [
+        NaN,
+        NaN
+      ]
+    },
+    {
+      "work": "moderate",
+      "level": "AL",
+      "wbgt": "wbgt",
+      "trigger": "MHT 45.27/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 1113.4259259259259,
+      "share_rest_hours_on_days_not_counted": 0.9941755957140572,
+      "share_seasons_paid": 0.19943019943019943,
+      "share_top_quartile_rest_seasons_unpaid": 0.75,
+      "spearman_season_rest_vs_paid_days": 0.1517378532180963,
+      "spearman_ci95_year_jackknife": [
+        -0.11089171459646407,
+        0.41436742103265667
+      ]
+    },
+    {
+      "work": "moderate",
+      "level": "AL",
+      "wbgt": "wbgt",
+      "trigger": "MHT 46.53/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 1113.4259259259259,
+      "share_rest_hours_on_days_not_counted": 0.9996897489205182,
+      "share_seasons_paid": 0.02564102564102564,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": -0.005069886088357338,
+      "spearman_ci95_year_jackknife": [
+        -0.13899682539929661,
+        0.12885705322258192
+      ]
+    },
+    {
+      "work": "moderate",
+      "level": "AL",
+      "wbgt": "wbgt",
+      "trigger": "MHT 47/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 1113.4259259259259,
+      "share_rest_hours_on_days_not_counted": 1.0,
+      "share_seasons_paid": 0.0,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": NaN,
+      "spearman_ci95_year_jackknife": [
+        NaN,
+        NaN
+      ]
+    },
+    {
+      "work": "moderate",
+      "level": "AL",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 45.27/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 961.6581196581196,
+      "share_rest_hours_on_days_not_counted": 0.9940111156537557,
+      "share_seasons_paid": 0.19943019943019943,
+      "share_top_quartile_rest_seasons_unpaid": 0.7386363636363636,
+      "spearman_season_rest_vs_paid_days": 0.16057150370313775,
+      "spearman_ci95_year_jackknife": [
+        -0.09368451208710418,
+        0.4148275194933797
+      ]
+    },
+    {
+      "work": "moderate",
+      "level": "AL",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 46.53/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 961.6581196581196,
+      "share_rest_hours_on_days_not_counted": 0.9996667081429866,
+      "share_seasons_paid": 0.02564102564102564,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": -0.005158825016172747,
+      "spearman_ci95_year_jackknife": [
+        -0.1580890958750265,
+        0.14777144584268104
+      ]
+    },
+    {
+      "work": "moderate",
+      "level": "AL",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 47/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 961.6581196581196,
+      "share_rest_hours_on_days_not_counted": 1.0,
+      "share_seasons_paid": 0.0,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": NaN,
+      "spearman_ci95_year_jackknife": [
+        NaN,
+        NaN
+      ]
+    },
+    {
+      "work": "heavy",
+      "level": "AL",
+      "wbgt": "wbgt",
+      "trigger": "MHT 45.27/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 1236.9565527065527,
+      "share_rest_hours_on_days_not_counted": 0.9943645573439543,
+      "share_seasons_paid": 0.19943019943019943,
+      "share_top_quartile_rest_seasons_unpaid": 0.7727272727272727,
+      "spearman_season_rest_vs_paid_days": 0.13163828946137734,
+      "spearman_ci95_year_jackknife": [
+        -0.14195128797534057,
+        0.40522786689809526
+      ]
+    },
+    {
+      "work": "heavy",
+      "level": "AL",
+      "wbgt": "wbgt",
+      "trigger": "MHT 46.53/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 1236.9565527065527,
+      "share_rest_hours_on_days_not_counted": 0.9997051857934101,
+      "share_seasons_paid": 0.02564102564102564,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": -0.015565508856796155,
+      "spearman_ci95_year_jackknife": [
+        -0.1841861604792364,
+        0.15305514276564405
+      ]
+    },
+    {
+      "work": "heavy",
+      "level": "AL",
+      "wbgt": "wbgt",
+      "trigger": "MHT 47/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 1236.9565527065527,
+      "share_rest_hours_on_days_not_counted": 1.0,
+      "share_seasons_paid": 0.0,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": NaN,
+      "spearman_ci95_year_jackknife": [
+        NaN,
+        NaN
+      ]
+    },
+    {
+      "work": "heavy",
+      "level": "AL",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 45.27/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 1151.7001424501425,
+      "share_rest_hours_on_days_not_counted": 0.9942646415833893,
+      "share_seasons_paid": 0.19943019943019943,
+      "share_top_quartile_rest_seasons_unpaid": 0.75,
+      "spearman_season_rest_vs_paid_days": 0.15046035701089217,
+      "spearman_ci95_year_jackknife": [
+        -0.1096689417737074,
+        0.4105896557954917
+      ]
+    },
+    {
+      "work": "heavy",
+      "level": "AL",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 46.53/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 1151.7001424501425,
+      "share_rest_hours_on_days_not_counted": 0.9996957303923902,
+      "share_seasons_paid": 0.02564102564102564,
+      "share_top_quartile_rest_seasons_unpaid": 0.9886363636363636,
+      "spearman_season_rest_vs_paid_days": -0.005781455866716882,
+      "spearman_ci95_year_jackknife": [
+        -0.1648404156263777,
+        0.15327750389294392
+      ]
+    },
+    {
+      "work": "heavy",
+      "level": "AL",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 47/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 1151.7001424501425,
+      "share_rest_hours_on_days_not_counted": 1.0,
+      "share_seasons_paid": 0.0,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": NaN,
+      "spearman_ci95_year_jackknife": [
+        NaN,
+        NaN
+      ]
+    },
+    {
+      "work": "very_heavy",
+      "level": "AL",
+      "wbgt": "wbgt",
+      "trigger": "MHT 45.27/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 1296.8290598290598,
+      "share_rest_hours_on_days_not_counted": 0.9944242695859065,
+      "share_seasons_paid": 0.19943019943019943,
+      "share_top_quartile_rest_seasons_unpaid": 0.7727272727272727,
+      "spearman_season_rest_vs_paid_days": 0.15403879141339044,
+      "spearman_ci95_year_jackknife": [
+        -0.10795877214929145,
+        0.41603635497607233
+      ]
+    },
+    {
+      "work": "very_heavy",
+      "level": "AL",
+      "wbgt": "wbgt",
+      "trigger": "MHT 46.53/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 1296.8290598290598,
+      "share_rest_hours_on_days_not_counted": 0.9997133046418285,
+      "share_seasons_paid": 0.02564102564102564,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": -0.018767721752584596,
+      "spearman_ci95_year_jackknife": [
+        -0.15466389338053238,
+        0.1171284498753632
+      ]
+    },
+    {
+      "work": "very_heavy",
+      "level": "AL",
+      "wbgt": "wbgt",
+      "trigger": "MHT 47/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 1296.8290598290598,
+      "share_rest_hours_on_days_not_counted": 1.0,
+      "share_seasons_paid": 0.0,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": NaN,
+      "spearman_ci95_year_jackknife": [
+        NaN,
+        NaN
+      ]
+    },
+    {
+      "work": "very_heavy",
+      "level": "AL",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 45.27/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 1246.218660968661,
+      "share_rest_hours_on_days_not_counted": 0.994373292198451,
+      "share_seasons_paid": 0.19943019943019943,
+      "share_top_quartile_rest_seasons_unpaid": 0.7613636363636364,
+      "spearman_season_rest_vs_paid_days": 0.17207495450733795,
+      "spearman_ci95_year_jackknife": [
+        -0.08816450256288538,
+        0.4323144115775613
+      ]
+    },
+    {
+      "work": "very_heavy",
+      "level": "AL",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 46.53/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 1246.218660968661,
+      "share_rest_hours_on_days_not_counted": 0.9997079484320375,
+      "share_seasons_paid": 0.02564102564102564,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": -0.01547655772335826,
+      "spearman_ci95_year_jackknife": [
+        -0.17120646462208616,
+        0.14025334917536963
+      ]
+    },
+    {
+      "work": "very_heavy",
+      "level": "AL",
+      "wbgt": "wbgt_shade",
+      "trigger": "MHT 47/1d",
+      "cell_seasons": 351,
+      "rest_hours_per_season": 1246.218660968661,
+      "share_rest_hours_on_days_not_counted": 1.0,
+      "share_seasons_paid": 0.0,
+      "share_top_quartile_rest_seasons_unpaid": 1.0,
+      "spearman_season_rest_vs_paid_days": NaN,
+      "spearman_ci95_year_jackknife": [
+        NaN,
+        NaN
+      ]
+    }
+  ],
+  "h_d_threshold_R": {
+    "value": 9.0,
+    "n_days": 5400
+  }
+}

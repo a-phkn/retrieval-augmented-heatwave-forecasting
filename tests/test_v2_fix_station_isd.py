@@ -47,11 +47,25 @@ def test_the_committed_records_are_p3_7s():
         assert fx.sha256_lf(fx.ISD_DIR / f"isd_daily_{name}.csv") == sha, name
 
 
+def test_the_h_a_decision_reproduces_the_registered_holm_values():
+    family = json.loads((a7.ORIGINAL / "h_c_e5.json").read_text(encoding="utf-8"))["holm"]
+    d = fx.h_a_holm(json.loads((a7.ORIGINAL / "h_a_delhi.json").read_text(encoding="utf-8")), family)
+    assert d["p"] == pytest.approx(family["H-A"]["p"], rel=1e-9)
+    assert d["p_holm"] == pytest.approx(family["H-A"]["p_holm"], rel=1e-9) and d["supported"] is False
+    few = {"moderate/acclimatised": {"primary_diff": {"estimate": 0.01, "se": float("nan"), "n_clusters": 4}}}
+    assert fx.h_a_holm(few, family)["supported"] is None
+
+
 def test_the_comparison_sets_the_three_versions_side_by_side():
     load = lambda root: {n: json.loads((root / n).read_text(encoding="utf-8")) for n in a7.OUTPUTS}  # noqa: E731
     reg = load(a7.ORIGINAL)
-    info = {"safdarjung": {"days": 10, "first": "1980-01-02", "last": "2025-08-22"}}
-    text = fx.comparison(reg, None, reg, info)
+    info = {"safdarjung": {"days": 10, "first": "1980-01-02", "last": "2025-08-22"},
+            "chennai": {"days": 5, "first": "1982-01-01", "last": "2013-04-30"}}
+    family = json.loads((a7.ORIGINAL / "h_c_e5.json").read_text(encoding="utf-8"))["holm"]
+    dec = fx.h_a_holm(reg["h_a_delhi.json"], family)
+    text = fx.comparison(reg, None, reg, info, [dec, None, dec])
+    assert "p 0.082, Holm 0.164, supported False / - / p 0.082, Holm 0.164, supported False" in text
+    assert "The rebuilt city records end chennai on 2013-04-30" in text
     for part in ("## H-A, Delhi window test", "## A1, graded analysis", "## A5, station checks",
                  "Chennai's station H-A", "## Section 18, alert gap", "safdarjung 10 days, 1980-01-02 to 2025-08-22"):
         assert part in text, part

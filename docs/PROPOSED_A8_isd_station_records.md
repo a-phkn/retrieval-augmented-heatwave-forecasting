@@ -60,3 +60,19 @@ from ERA5 alone changes.
     for ERA5 against the rebuilt record in the heat seasons of 1980-2018;
   - Ahmedabad's and Chennai's gaps stay close to A7's, since their files were already right to 2010;
   - the H-A window result keeps its direction.
+
+## Note added 29 Nov, after the run (`results_v2_fix/station_isd/comparison.md`)
+
+- **A correction to "Why".** The rebuilt Ahmedabad and Chennai records end on 2013-04-30, not in 2015. Their 12-hour
+  readings stop that day, when 24-hour ones begin (at Safdarjung too). The counts above are right: their 840 days
+  of 2011-2015 all fall before May 2013. Both records start on 1982-01-01.
+- **The expectations.**
+  - Held: H-A has all 12 clusters of 2007-2018 again, so its CI is computed. It keeps its direction in every row.
+    Ahmedabad's and Chennai's gaps stay close to A7's (-1.25 against -1.26 °C, -1.47 against -1.48 °C).
+  - Not held: Delhi's in-season gap is -0.56 °C, not about -0.4 °C. P3-7's -0.38 °C was for its own heat season
+    (15 Mar - 31 Jul) of 1980-2018. The study's days differ, and they include 2011-2018, when the rebuilt record's gap
+    is larger (about -0.85 °C a year in P3-7's step 3).
+- **H-A's decision does not change.** For the primary row (moderate work, acclimatised), the difference is
+  +0.0037 [+0.00006, +0.0074], so its 95% CI now just excludes 0 (registered: +0.0032 [-0.0005, +0.0068]). As the
+  study decides it (A2.2 and A2.5), the two-sided p goes from 0.082 to 0.047. Holm-corrected with H-C's and E5's
+  registered p-values, that is 0.164 and 0.094: not supported in either version.
