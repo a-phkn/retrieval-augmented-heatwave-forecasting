@@ -59,3 +59,22 @@ and descriptive. It is not a hypothesis, has no pass rule, and is not in the Hol
 - At lead 1, persistence stays hard to beat, as in A3.
 - All triggers miss about 20% of event days or fewer, as conformal risk control aims, but with few seasons the
   realised rates can stray from 0.20.
+
+## Note added 29 Nov, after the run (`results_v2_fix/ecmwf_trigger/report.md`)
+
+- **The 2019+ hourly file.** The study's builder reproduced the received 1980-2018 rows (largest difference
+  1.1e-13). The 2019+ file runs from 2019-01-01 to 2026-09-06.
+- **Peirce scores (miss rate / false-alarm rate in brackets), IFS, 2024-2026: 565-575 days, 231 event days.**
+  - Lead 1: ECMWF +0.58 (0.19 / 0.23), C3-hop +0.47, persistence +0.62, the registered E5 trigger +0.48.
+  - Leads 2-5: ECMWF +0.56, +0.52, +0.51 and +0.49, against C3-hop's +0.45 to +0.47 and persistence's +0.47 to
+    +0.41.
+- **IFS HRES 9 km** is much the same: lead 1 +0.60 against persistence's +0.62, then +0.51 to +0.57 at leads 2-5.
+- **AIFS Single, 2025-2026** (358-372 days, 141 event days): +0.65, +0.63, +0.62, +0.58 and +0.54 at leads 1-5,
+  ahead of persistence (+0.55 to +0.33) and C3-hop (+0.37 to +0.43) at every lead.
+- **The expectations.**
+  - Held: at leads 2-5 every ECMWF trigger beats C3-hop's and persistence's, though IFS only narrowly at lead 5
+    (+0.49 against +0.47).
+  - Held for IFS and IFS HRES, but not for AIFS Single: at lead 1 persistence stays ahead.
+  - Mostly held: the miss rates are 0.15-0.24, around the 0.20 aimed at.
+- **Where the gain comes from:** the triggers miss about the same share of event days (that is what conformal risk
+  control sets), so the gain is fewer false alarms. ECMWF's false-alarm rate is 0.13-0.32, against C3-hop's 0.31-0.39.
