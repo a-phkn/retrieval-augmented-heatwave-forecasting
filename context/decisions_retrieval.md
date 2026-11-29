@@ -559,3 +559,27 @@ PRE-REGISTERED when committed and pushed with the user's OK.**
     and the arm's eligibility.
   - Results in `retrieval_study/results/step7.{md,json}`.
   - PyTorch, already a project dependency; CPU only; no new dependency.
+- **RESULT 2026-11-29** (`retrieval_study/results/step7.{md,json}`; code `retrieval_study/learned_key.py`, 5 tests).
+  The 4 development folds, both families: 36 clusters on all days, 11-14 on heatwave days.
+  - **P15 held: the learned key finds windows whose futures match.**
+    - It ranks the oracle windows at the 72nd (Tmax) and 76th (WBGT) percentile (median), against the 52nd-60th for
+      RAFT's and R0's keys.
+    - Its key-value Spearman correlation is 0.30 (Tmax) and 0.48 (WBGT), against 0.02-0.08.
+  - **P16, the deciding prediction, failed in both families.** On B2 and B3, RL beats both no retrieval and RL-rand,
+    with CIs below 0 (all days):
+    - B2: Tmax -0.060 [-0.081, -0.039], WBGT -0.075 [-0.093, -0.057];
+    - B3: Tmax -0.014 [-0.021, -0.007], WBGT -0.005 [-0.010, -0.000].
+    - Heatwave days on B3 show no gain: Tmax -0.033 [-0.091, +0.025], WBGT -0.013 [-0.040, +0.014].
+  - **P17 held.** On B0: Tmax -0.298 [-0.342, -0.253], WBGT -0.320 [-0.356, -0.285], both also beating RL-rand.
+  - **Checks:**
+    - RL-rand changes nothing: +0.0003 to +0.0004 °C on every base.
+    - The encoders stopped after 18-50 epochs.
+    - RL chose m = 20 on B0-B2 in every fold.
+  - **Reading.**
+    - RS-2's argument fails as written. A key learned on the same inputs finds windows whose futures match, and their
+      futures improve the ridge even when it sees everything (B3).
+    - The gain shrinks as the ridge is given more: from B2 to B3, -0.060 to -0.014 (Tmax) and -0.075 to -0.005 (WBGT).
+    - **One explanation, not tested here:** the learned key, averaged over the 20 nearest windows, is a nonlinear
+      function of the inputs, which a straight-line model cannot build. A network that sees the same inputs may
+      already have it.
+    - By the reading rule, a test inside C3-hop is written as its own entry before it runs.
