@@ -54,6 +54,24 @@ def cut_csv(src: Path, dst: Path, last_year: int, date_column: int) -> int:
     return len(lines) - len(keep)
 
 
+def run_study(saf: Path, ghcn: Path, out_dir: Path) -> None:
+    """Run the study's four station-reading analyses unchanged, reading Safdarjung from `saf` and the GHCN files
+    from the folder `ghcn`, and writing into out_dir. The redirected settings are restored afterwards."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    values = {"STATION": saf, "SAFDARJUNG": saf, "GHCN": ghcn, "RESULTS": out_dir, "OUT": out_dir / "alert_gap.json"}
+    modules = {name: importlib.import_module(name) for name, _ in PATCHED}
+    saved = [(modules[m], a, getattr(modules[m], a)) for m, a in PATCHED]
+    try:
+        for m, a in PATCHED:
+            setattr(modules[m], a, values[a])
+        for name in ("v2.run_window_test", "v2.run_graded", "v2.run_station_checks", "v2_post.alert_gap"):
+            if modules[name].main() != 0:
+                raise RuntimeError(f"{name} failed")
+    finally:
+        for module, a, value in saved:
+            setattr(module, a, value)
+
+
 def run_all(last_year: int | None, out_dir: Path) -> dict[str, int]:
     """Run the four analyses with the station files cut at last_year (None: copied whole) into out_dir. Returns the
     rows dropped per station file."""
@@ -64,19 +82,7 @@ def run_all(last_year: int | None, out_dir: Path) -> dict[str, int]:
         dropped = {"safdarjung": cut_csv(SAFDARJUNG_SRC, saf, last, 0)}
         for sid in GHCN_IDS:
             dropped[sid] = cut_csv(GHCN_SRC / f"{sid}.csv", ghcn / f"{sid}.csv", last, 1)
-        out_dir.mkdir(parents=True, exist_ok=True)
-        values = {"STATION": saf, "SAFDARJUNG": saf, "GHCN": ghcn, "RESULTS": out_dir, "OUT": out_dir / "alert_gap.json"}
-        modules = {name: importlib.import_module(name) for name, _ in PATCHED}
-        saved = [(modules[m], a, getattr(modules[m], a)) for m, a in PATCHED]
-        try:
-            for m, a in PATCHED:
-                setattr(modules[m], a, values[a])
-            for name in ("v2.run_window_test", "v2.run_graded", "v2.run_station_checks", "v2_post.alert_gap"):
-                if modules[name].main() != 0:
-                    raise RuntimeError(f"{name} failed")
-        finally:
-            for module, a, value in saved:
-                setattr(module, a, value)
+        run_study(saf, ghcn, out_dir)
         return dropped
     finally:
         shutil.rmtree(work, ignore_errors=True)
