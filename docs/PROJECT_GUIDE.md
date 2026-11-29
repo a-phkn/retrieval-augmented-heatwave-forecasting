@@ -6,8 +6,8 @@
 > log at the end. Short forms are explained in [`GLOSSARY.md`](GLOSSARY.md); the original
 > plan is in [`PLAN_REVIEW_v5.md`](PLAN_REVIEW_v5.md) (historical).
 >
-> **Last updated:** 2026-11-27 (the rebuilt station records, the station check rerun and the humidity check, §12;
-> retrieval study on the branch `retrieval-improvements`, §9.2)
+> **Last updated:** 2026-11-29 (the 2027 season dropped; the teammate's station analyses and warning trigger rerun
+> as proposals A8 and A9, §12; retrieval study on the branch `retrieval-improvements`, §9.2)
 
 ## Final state at a glance (2026-10-25)
 
@@ -1242,7 +1242,8 @@ against the saved documents; details in `sources/PHASE6_PART_D_RESULT.md`):
 - **Heatwave days:** lower error in both families (Tmax −0.39 °C, WBGT −0.16 °C), but on 3–5 year × season clusters.
   That is too few to conclude anything.
 - **Still descriptive:** the one-time test already used these years, and 9 clusters make the CIs fragile. Only new
-  years could confirm it (the 2027 season, or 2022–2026 with fresh 500 hPa data).
+  years could confirm it. The 2027 season was dropped (2026-11-29), so the one further check left is 2022–2026 with
+  fresh 500 hPa data, and that would be descriptive too.
 - Report: `retrieval_study/results/step6.md`.
 
 **Step 5: retrieval keyed on ECMWF's own forecast (Tmax, 2016–2018; descriptive, one fold)**
@@ -1336,11 +1337,12 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
   - Done: steps 1, 2, 4 (C3-hop given the upper-air pattern directly, with its shuffled-year check in both families)
     and 5 (the analogue ensemble keyed on ECMWF's forecast), and the one-page note for the mentor (Claude Docs,
     "Retrieval study: one-page note").
-  - Step 4 is not retrieval. The 500 hPa data we have end in 2021, so testing it on new years (the 2027 season)
-    needs fresh upper-air data.
+  - Step 4 is not retrieval. The 500 hPa data we have end in 2021, so testing it on 2022–2026 needs fresh
+    upper-air data.
   - Step 6 (2026-11-24, pre-registered, descriptive): on 2019–2021 the upper-air input keeps its all-day gain,
-    about 4% in both families (WBGT −0.089 °C, Tmax −0.083 °C; 9 clusters, fragile). Whether it becomes the paper's
-    main model, and so whether the 2027 season (P3-6) is kept, is to be decided before 2027-02-28.
+    about 4% in both families (WBGT −0.089 °C, Tmax −0.083 °C; 9 clusters, fragile).
+  - The 2027 season (P3-6) was dropped on 2026-11-29: there is not enough time to wait for it. So the upper-air
+    model stays a descriptive result, and the 2019–2026 test remains the only locked test.
   - Next, from the journal plan (Claude Docs, "Research Positioning and Journal Plan") and the heat-stress proposal
     (2026-11-22):
     - repeating the retrieval experiments for cities that `experiments-v2` has not analysed (Jaipur and Nagpur, for
@@ -1361,13 +1363,27 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
   - our planned alert-miss and unsafe-hour analyses;
   - forecasting unsafe hours;
   - P3-4 (conformal ranges with the cost-loss value).
-  - What we add to her paper: correct station data (P3-7) and, if she agrees, a trigger built on ECMWF's forecasts.
+  - What we add to her paper (done 2026-11-29): two proposed amendments for her to accept or reject, on the branch
+    `v2-station-fix` (her own branch is untouched):
+    - **A8: her four station analyses rerun unchanged on the rebuilt station records**
+      (`results_v2_fix/station_isd/comparison.md`).
+      - Her window test (H-A) has all 12 seasons of 2007–2018 again, where cutting the files at 2010 left 4.
+      - Its primary difference just clears zero (+0.0037 [+0.00006, +0.0074]). But by her own rule (Holm-corrected
+        with H-C and E5) it stays not supported: p 0.047, adjusted 0.094 (registered: 0.082 and 0.164).
+      - Delhi's ERA5-minus-station gap is −0.56 °C (registered −0.71).
+    - **A9: her warning trigger (E5) fed ECMWF's WBGT forecasts instead of C3-hop's, 2024–2026, descriptive**
+      (`results_v2_fix/ecmwf_trigger/report.md`).
+      - All the triggers miss about 20% of rest-heavy days, as designed, but ECMWF's raise fewer false alarms.
+      - IFS's Peirce score is +0.49 to +0.56 at leads 2–5, against C3-hop's +0.45 to +0.47 and persistence's +0.41
+        to +0.47.
+      - At lead 1 persistence stays slightly ahead of IFS (+0.62 against +0.58). AIFS (2025–2026) leads at every
+        lead, +0.54 to +0.65.
 - **Order of work** (2026-11-24):
   1. Step 6 (done).
   2. The station rebuild for Safdarjung, Palam, Ahmedabad and Chennai (P3-7): done (2026-11-27), with the
      Safdarjung station check rerun and the humidity check.
   3. More cities (ones `experiments-v2` has not analysed) and longer leads.
-  4. The ECMWF-based trigger, if agreed.
+  4. The ECMWF-based trigger: done (A9, 2026-11-29, above).
   5. The blend with ECMWF's forecasts.
   6. At submission: the merge into `main`, the licence check and the code release.
 - **Phase 6, the heat advisory:** library, rule engine, verifier, the LLM step and its blind rating are done. The
@@ -1388,8 +1404,8 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
       From 2016 the reading is mostly missing, so those days are filled from the next morning's 24-hour maximum,
       which matched it to 0.02 °C on the days both exist. This fill was decided after the first results and is
       labelled as such.
-    - Ahmedabad and Chennai are correct through 2015, but have only about half the days of 2011–2015 and none
-      after. Palam has only its hourly readings, from 2002.
+    - Ahmedabad and Chennai are correct to 30 April 2013, when their 12-hour readings stop (840 days of
+      2011–2015, none after). Palam has only its hourly readings, from 2002.
   - **The Safdarjung station check rerun on the rebuilt record (2026-11-27; post-test, descriptive)**, in
     `followup/results/station_check_isd.md`:
     - The ranking of our models does not change when the station is the truth: no clear change in 27 comparisons.
@@ -1412,7 +1428,7 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
     - Palam is not usable for this: its dew point jumps by 4.3 °C when its reports change type at the start of 2016.
   - Decided 2026-11-21: the corrector and blend on top of global forecasts is kept without its GraphCast 2020 part;
     conformal ranges are kept, with reliability tables added; the benchmark is dropped. The prospective 2027 season
-    is kept only if the upper-air model becomes the paper's main model, decided before its freeze (due 2027-02-28).
+    was to be kept only if the upper-air model became the paper's main model. It was dropped on 2026-11-29.
   - Decided 2026-11-24: the station rebuild also covers hourly temperature and dew point (which checks ERA5's
     humidity around 2000–01) and daily minima. NOAA's station list confirms both stations; both records end on
     2025-08-24, so ISD has no 2026.
@@ -1422,7 +1438,9 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
   updated 2026-11-24). The code release (Zenodo DOI) needs the retrieval study merged into `main` and a check of the
   data licences.
 - Optional, each needs a decision: a tuned Delhi-only LSTM (to remove the tuned-vs-untuned caveat on H1); a ridge on
-  C3-hop's full inputs (a like-for-like H3 check); Chronos-2 with Delhi's other variables as inputs.
+  C3-hop's full inputs (a like-for-like H3 check); Chronos-2 with Delhi's other variables as inputs. Checked
+  2026-11-29: none of the three has been run. The tuned `U1` is the LSTM given all 28 points, not the Delhi-only one.
+  The two ridges see only the upstream points' Tmax. Chronos-2 was given one series.
 - Older items are done: v2 data, controls, labels, upstream download, sources (Parts A–E), tier mapping.
 
 ---
@@ -1471,5 +1489,6 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
 | 2026-11-12 | Retrieval study step 4: C3-hop given the 500 hPa pattern directly helps both families on all days (WBGT −0.083 °C, about 4%; Tmax −0.057 °C, about 3%) and Tmax heatwave days (−0.22 °C, about 12%; 11 clusters, to be confirmed). It beats the shuffled-year check in both families (WBGT −0.080 °C, Tmax −0.077 °C), which is no better than plain C3-hop: the gain is the right day's upper air, not more inputs. The README and the glossary now cover the retrieval study. Phase 3 extras: the station record will be rebuilt from NOAA's hourly reports (option a, pre-registration to come); main merged into `phase3-extras`; the other extras are to be discussed. |
 | 2026-11-21 | Next steps set from the journal plan (2026-11-20): step 6, a descriptive check of step 4 on 2019–2021 (drafted, awaiting approval), then more cities and a longer-lead prediction. Phase 3 decisions: Palam added to the station rebuild; corrector and blend kept without GraphCast 2020; conformal ranges kept with reliability tables; benchmark dropped; the 2027 season kept only if the upper-air model becomes the main model. |
 | 2026-11-24 | Step 6 (pre-registered, descriptive): on 2019–2021 the upper-air input keeps its all-day gain (WBGT −0.089 °C, Tmax −0.083 °C, about 4%; 9 clusters), larger than predicted. From the heat-stress proposal (2026-11-22): the lead paper stays the retrieval study; the second paper is on heat stress (humid-heat days the alerts miss, unsafe working hours); more cities named (Jaipur, Ahmedabad, Nagpur) and the longer-lead test specified; the station rebuild extended to hourly temperature, dew point and daily minima; the cost-loss value added to conformal ranges. New order of work in §12. The journal plan doc was brought up to date. Later: Anushka's `experiments-v2` study (three cities, its own test lock) already covers the heat-stress items and P3-4. So those were retired, and her study is now the second paper. The station rebuild (P3-7) was extended to Ahmedabad and Chennai. |
-| 2026-11-25 | Station rebuild (P3-7) pre-registered and built from NOAA's ISD reports for Safdarjung, Palam, Ahmedabad and Chennai. Safdarjung matches the public file on 1980–2008; its missing values from 2016 are filled from the next morning's 24-hour maximum (decided after the first results, and labelled so). Ahmedabad and Chennai are correct through 2015, with about half the days of 2011–2015 and none after; Palam has only hourly readings, from 2002. |
+| 2026-11-25 | Station rebuild (P3-7) pre-registered and built from NOAA's ISD reports for Safdarjung, Palam, Ahmedabad and Chennai. Safdarjung matches the public file on 1980–2008; its missing values from 2016 are filled from the next morning's 24-hour maximum (decided after the first results, and labelled so). Ahmedabad and Chennai are correct to 30 April 2013, when their 12-hour readings stop (840 days of 2011–2015, none after); Palam has only hourly readings, from 2002. |
 | 2026-11-27 | The Safdarjung station check rerun on the rebuilt record (post-test, descriptive): the ranking of our models does not change when the station is the truth; ERA5 explains 22% of C3-hop's 2.22 °C cold bias on the station's heatwave days, not 76%; ERA5 is 0.88 °C colder than the station in 2019–2025, after a step in 2011 whose cause is unknown. The humidity check (descriptive, using Safdarjung's 3-hourly readings by a change written before any value was read): ERA5 − station went from +0.01 °C in the 1990s to −0.49 °C in 2002–2011 (change −0.50 °C [−0.83, −0.20]), so the station shows ERA5's humidity jump around 2000–01 too, and a bigger one. Palam's dew point is not usable (a 4.3 °C jump when its reports change type in 2016). |
+| 2026-11-29 | The 2027 season (P3-6) dropped: not enough time. For Anushka's study, on the branch `v2-station-fix` (hers untouched), two proposed amendments. A8 reruns her station analyses on the rebuilt records: her window test has its 12 seasons back, and its decision is unchanged under her Holm rule (p 0.047, adjusted 0.094). A9 runs her warning trigger on ECMWF's WBGT forecasts (2024–2026, descriptive): the same miss rate with fewer false alarms, ahead of C3-hop and persistence at leads 2–5. Checked: the tuned Delhi-only LSTM, the full-input ridge and Chronos-2 with extra inputs have not been run. |
