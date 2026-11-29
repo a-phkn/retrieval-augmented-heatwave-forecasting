@@ -499,3 +499,63 @@ RS-2 and before any forecast value was downloaded (user approved).**
     families.
     - It stays descriptive: the one-time test used these years, and 9 clusters make the CIs fragile.
     - Only new years could confirm it: the 2027 season, or 2022-2026 with fresh 500 hPa data.
+
+**RS-7: a learned retrieval key (a trained dense retriever). DRAFT 2026-11-29: nothing has run. It becomes
+PRE-REGISTERED when committed and pushed with the user's OK.**
+- **Why.**
+  - The mentor (2026-11-29) asked for the retrieval techniques behind the paper. The standard one we have not tried is a
+    learned retriever: a key trained so that past windows with similar futures lie close together (dense retrieval,
+    Karpukhin et al. 2020).
+  - RS-2 skipped it with an argument, not a measurement. On B2 and B3 every retrieval added nothing (|Δ| ≤ 0.001 °C),
+    and a key learned over the same information cannot add information the model does not already use. This entry
+    measures that.
+- **Testbed.** RS-1a unchanged:
+  - the ridge, the bases B0-B3, both families;
+  - the 4 development folds (validation 2007-2018), with the stop block (the last 2 training years) for selection;
+  - RS-1's statistics.
+  - Nothing from 2019 on is read.
+- **The key.**
+  - **Encoder:** a small network. Its input is the window's B3 inputs, standardised on the encoder's training rows. It
+    has one hidden layer of 64 units (ReLU) and outputs 16 numbers, scaled to unit length. The similarity of two
+    windows is the dot product of their outputs (cosine).
+  - **What it is trained to find:** each training window's 5 oracle candidates, as in RS-1d (ii). These are the
+    eligible windows whose actual 5-day changes (future minus the last input value) are closest by RMSE. Eligible
+    means RS-1's rule: no candidate whose 19-day window overlaps the query's.
+  - **Loss:** InfoNCE with in-batch negatives, as in DPR. Batches hold 256 windows, each paired with one of its 5 oracle
+    candidates drawn at random; temperature 0.1; Adam, learning rate 0.001; fixed seeds.
+  - **Early stopping:** on the InfoNCE loss of the last 2 of the encoder's own training years; at most 50 epochs,
+    patience 5.
+- **No window is retrieved with an encoder that saw it (cross-fitting).**
+  - The fold's training years are split into 3 groups by year (year mod 3). Encoder g is trained on the other two
+    groups' windows, with their oracle candidates found among those windows.
+  - A training window's retrieval uses its own group's encoder, which never trained on it. A validation window uses
+    the encoder of its year's group; validation years are never in any encoder's training.
+- **The arm RL** (added to each base, like RAFT):
+  - the m most similar eligible training windows under the learned key, with m from {1, 5, 10, 20};
+  - weights softmax(similarity / 0.1) over the m;
+  - the value: the weighted mean of their 5-day changes (5 numbers).
+  - m and the ridge strength are chosen together on the stop block, as for RAFT.
+- **Random control RL-rand:** m random eligible training windows with equal weights, with RL's chosen m; 10 seeds.
+- **Comparisons:** RL against none, and RL against RL-rand, per base and family. Paired cluster jackknife, on all days
+  and heatwave days.
+- **Diagnostics,** on validation queries, as RS-1d (i) and (ii): the key-value Spearman correlation, and the oracle
+  analogues' median percentile rank under the learned key. They are set beside R0's and RAFT's from step 1.
+- **Predictions (written now):**
+  - **P15.** The learned key ranks the oracle analogues above the 60th percentile in both families, higher than R0's
+    and RAFT's keys did (51st-60th): it is trained to find them.
+  - **P16.** On B2 and B3, RL adds nothing on all days. Its change against none is smaller than 0.01 °C in size, and it
+    does not beat RL-rand with a CI below 0, in either family.
+  - **P17.** On B0, RL helps on all days (CI below 0) and beats RL-rand, as R0 did: the key carries the season and the
+    level that the base lacks.
+- **Reading rule. P16 decides.**
+  - If P16 holds in both families, RS-2's argument is measured, not just argued. A key learned on the inputs finds
+    better-matching windows, but their futures add nothing the model does not already use.
+  - If RL beats both none and RL-rand with CIs below 0 on B2 or B3 in a family, the argument is wrong for learned keys.
+    That is reported, and a test inside C3-hop is written as its own entry before it runs.
+  - Heatwave days (12 clusters) are reported, with no rule.
+- **Code and outputs:**
+  - `retrieval_study/learned_key.py`, new; it imports the testbed unchanged.
+  - Tests in `tests/test_retrieval_study_learned_key.py`, on synthetic data: the cross-fitting, the oracle candidates
+    and the arm's eligibility.
+  - Results in `retrieval_study/results/step7.{md,json}`.
+  - PyTorch, already a project dependency; CPU only; no new dependency.
