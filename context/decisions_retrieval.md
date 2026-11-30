@@ -632,3 +632,24 @@ PRE-REGISTERED when committed and pushed with the user's OK.**
   - Results go to `retrieval_study/results/step8.{md,json}`.
   - Nothing under the locked folders changes, and there is no new dependency.
   - Time: stage 1 about 20 minutes; stage 2 about 4 hours of CPU per family (ten C3-hop runs took about an hour).
+- **RESULT 2026-11-29, stage 1** (`retrieval_study/results/step8.{md,json}`; code `retrieval_study/learned_key.py`
+  `--screen`, 6 tests). It ran after the entry was committed and pushed (8b4d950). The 4 development folds, both
+  families: 36 clusters on all days, 11 (Tmax) and 14 (WBGT) on heatwave days.
+  - **Tmax passes, by the smallest margin.** + RL beats + RL-rand on all days: -0.0024 °C [-0.0046, -0.0001],
+    p = 0.043, about 0.1% of C3-hop's error. Against C3-hop alone: -0.007 [-0.025, +0.012].
+  - **WBGT fails.** + RL against + RL-rand: -0.0008 [-0.0027, +0.0011]. Against C3-hop alone: -0.028 [-0.062, +0.006],
+    the same as the random add-on's -0.027.
+  - **P18 failed:** it predicted that both families fail.
+  - Heatwave days (no rule):
+    - both add-ons, real and random, raise the error, as in RS-1c: Tmax +0.138 and +0.134 °C, WBGT +0.440 and
+      +0.431 °C (CIs above 0);
+    - + RL against + RL-rand: Tmax +0.003 [-0.011, +0.018], WBGT +0.009 [-0.001, +0.019].
+  - **Check:** the rebuilt key reproduces RS-7 exactly: the same m and stop-block error on B3 in all 4 folds of both
+    families.
+  - **Reading.**
+    - By the rule, stage 2 is due for Tmax and does not run for WBGT.
+    - The Tmax pass is as small as a pass can be. The CI ends at -0.0001, and a correction for testing two families
+      (not part of the rule) would remove it: Holm needs p below 0.025.
+    - For scale: Rz passed its screen for WBGT by 0.012 °C (RS-2), five times this, and gained 0.023 °C inside C3-hop
+      (the RS-3 deviation).
+    - P19 predicts that a stage 2 gain, if any, is below 0.014 °C.

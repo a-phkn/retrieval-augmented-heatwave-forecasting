@@ -67,6 +67,15 @@ def test_learned_values_are_softmax_weighted_changes_of_eligible_neighbours():
     assert np.allclose(v[0], w[0] * change[1] + w[1] * change[3])
 
 
+def test_the_screen_aligns_forecast_dates_with_training_windows_and_applies_its_rule():
+    train_q = pd.date_range("2014-03-01", periods=10, freq="D")
+    assert list(lk.align_rows(train_q, train_q[[7, 2, 9]])) == [7, 2, 9]
+    with pytest.raises(ValueError, match="no training window"):
+        lk.align_rows(train_q, pd.DatetimeIndex(["2016-01-01"]))
+    assert lk.screen_passes({"ci_high": -0.001}) and not lk.screen_passes({"ci_high": 0.0})
+    assert lk.M_FIXED == 20  # fixed by RS-8 before stage 1
+
+
 def test_the_random_control_uses_equal_weights():
     change = np.arange(20, dtype=float).reshape(4, 5)
     idx = np.array([[2, 0, 1], [3, 1, 0]])
