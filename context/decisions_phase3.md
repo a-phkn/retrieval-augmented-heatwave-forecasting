@@ -228,6 +228,49 @@ Rules for this file:
   daily maximum for GraphCast 2020, is dropped, and with it the GraphCast 2020 download. Variants (b)-(d) run as
   registered, on the P3-1 forecasts already downloaded. Why: the journal plan (2026-11-20) needs the blend's answer
   (does C3-hop add anything to a corrected global forecast?), and (b)-(d) give it without new data.
+- **CLARIFICATION 2026-12-01 (written with the code, before any P3-2 number was computed; no design change).**
+  - **Models:** the P3-1 models (IFS, AIFS, GFS and AIFS Single). AIFS Single was added after P3-1's first results
+    and is marked so.
+    - WBGT covers IFS, GFS and AIFS Single. The WBGT line names IFS and GFS because the experimental AIFS has no
+      WBGT, and the 2026-11-10 deviation makes AIFS Single one of the P3-1 models.
+    - P3-1's IFS HRES timing series and its GFS-since-2021 series are not P3-1 models and are not corrected.
+  - **The 60 days** are the target dates q - 60 .. q - 1, for the same model, lead and target.
+  - **(c)'s forecast-hot rows** are those where the model's raw forecast reaches the target day's label threshold
+    (`evaluation.calibration_check.event_thresholds` on the test fold, where R-point warns). This is the
+    forecast-conditioned definition of `evaluation/compare_v2.py`. The earlier forecast-hot rows are all of the
+    model's archive before q.
+  - **C3-hop:** its 10-seed ensemble mean is corrected and blended, and its (b) uses its own test-fold errors (from
+    2019).
+  - **Comparisons:** every variant is compared with the same model's raw forecast on the same rows, and (d) with
+    (b). The reading rule's heatwave-day condition uses the RMSE difference on the extreme stratum.
+- **RESULT 2026-12-01** (`followup/results/corrector.{md,json}`; code `followup/corrector.py`, 5 tests; run after the
+  CLARIFICATION). Post-test and descriptive. Clusters on all days: IFS and GFS 9, AIFS Single 6, AIFS 3 (no CI).
+  - **(b), the running bias correction, fixes the biased models, as expected:**
+    - Tmax: GFS 3.73 -> 2.36 (-1.375 [-1.980, -0.770]); AIFS Single 1.89 -> 1.39 (-0.498 [-0.735, -0.261]); AIFS
+      2.12 -> 1.44 (no CI).
+    - WBGT: GFS 2.65 -> 2.12 (-0.526 [-0.687, -0.365]).
+    - It does not clearly improve IFS (Tmax -0.084 [-0.231, +0.064]; WBGT -0.108 [-0.222, +0.007]) or AIFS Single's
+      WBGT (+0.011).
+  - **(c), the hot-row correction,** adds little beyond (b). It improves IFS WBGT: -0.130 [-0.237, -0.022], with
+    heatwave days -0.47.
+  - **Does C3-hop add information ((d) against (b))? By the rule, only for GFS Tmax:** -0.325 [-0.510, -0.141], with
+    heatwave days +0.012.
+    - With the ECMWF models the blend lowers the all-day error by 4-8%: Tmax IFS -0.066 [-0.173, +0.041], AIFS Single
+      -0.077 [-0.188, +0.034]; WBGT IFS -0.091 [-0.134, -0.049], AIFS Single -0.134 [-0.186, -0.081].
+    - None of these passes: for Tmax the CI includes 0, and for WBGT heatwave days get worse by more than 0.05 °C
+      (IFS +0.40, AIFS Single +0.27). GFS WBGT: -0.134 [-0.217, -0.050], with heatwave days +0.10.
+    - Blend weights on C3-hop: 0.2-0.37 with the ECMWF models, about 0.5 with GFS Tmax.
+  - **C3-hop's own (b) makes it worse:** Tmax +0.031 [+0.011, +0.052] over every test row (24 clusters); WBGT
+    +0.008 [-0.009, +0.025].
+  - **The expectation "(d) gives a small gain" was wrong in size:** the all-day gains are 4-8% (14% with GFS Tmax),
+    not under 1%, but for WBGT they come with heatwave-day losses.
+  - **The best forecasts here:** AIFS Single blended, 1.31 °C (Tmax) and 1.56 °C (WBGT) on all days, against C3-hop's
+    2.27 and 2.26 on the same rows.
+  - **Reading.**
+    - A 60-day running bias correction is the cheap fix that matters, for the biased global models.
+    - C3-hop adds information to a corrected ECMWF forecast on ordinary days only. The blend costs heatwave days,
+      where C3-hop's own error is large, so by the rule C3-hop adds information only to GFS Tmax.
+    - Caveats: these are test years with 6-9 clusters (AIFS 3), so the result is descriptive and fragile.
 
 **P3-3: Safdarjung station check. PRE-REGISTERED 2026-11-05 (user approved).**
 - Data: GHCN-Daily IN022021900 TMAX (`sources/data/safdarjung_daily_tidy.csv`; to 2025-08-23; gaps; quality-flagged
