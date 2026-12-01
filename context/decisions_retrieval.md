@@ -680,3 +680,74 @@ PRE-REGISTERED when committed and pushed with the user's OK.**
       ridge), but C3-hop already has what the search finds.
     - Stage 1's Tmax pass was the smallest possible (p = 0.043); stage 2 is the stronger test, and it found nothing.
     - RS-8 is complete; nothing further runs under it.
+
+**RS-9: retrieval 2-3 weeks ahead (the longer-lead prediction). DRAFT 2026-12-01: nothing has run. It becomes
+PRE-REGISTERED when committed and pushed with the user's OK.**
+- **Why.**
+  - The study's finding so far: retrieval helps only when the retrieved examples carry information the model's inputs
+    lack. GNA (Uhse 2026, arXiv 2609.36281) states a similar principle on benchmark data (retrieval helps most where
+    the lookback says least) and reports gains that grow with the horizon on some datasets.
+  - The journal plan (Claude Docs, "Research Positioning and Journal Plan", innovation 3) asks for this prediction to
+    be written down before it is tested: weekly-mean anomalies 2-3 weeks ahead, against climatology, damped persistence
+    and a "Ratnam-style" baseline. Its heading says 1-2 weeks and its text 2-3 weeks; this entry uses weeks 2 and 3,
+    with week 1 as the short-lead reference.
+  - Two or three weeks ahead the 14 input days say little, and what is predictable is slow: the large-scale
+    circulation and the season so far. The principle then separates two kinds of key: one built from the inputs, which
+    still carries nothing new, and one built from slow information the inputs lack.
+- **Targets:** the weekly mean of the target (Tmax; WBGT, physical) over days 1-7 (week 1), 8-14 (week 2) and 15-21
+  (week 3) after the last input day. Scored as RMSE in °C, which is the same for anomalies. Climatology is the weekly
+  mean of the fold's training-year day-of-year climatology.
+- **Setup:** RS-1's ridge testbed (`retrieval_study/testbed.py`); no network is trained.
+  - Windows: the testbed's, kept only when all 21 forecast days stay inside their block (training windows end by the
+    training end, validation windows by the block end). Development folds only: nothing from 2019 on is read.
+  - The ridge predicts the three weekly means minus the last input value. Its strength (and RAFT's m) is chosen on the
+    fold's last 2 training years, then it is refitted on all training windows, as in RS-1.
+  - Overlap rule for every key: a candidate is eligible only if its input and forecast days do not overlap the
+    query's (14 + 21 = 35 days; LW 60 + 21 = 81). Validation queries meet this by construction.
+- **Baselines:**
+  - climatology;
+  - damped persistence: the mean anomaly of the last 7 input days times one factor per week, fitted on the fold's
+    training windows;
+  - "Ratnam-style": a ridge on the season (B1's terms) and the 500 hPa pattern of the last 3 input days (10 PCs per
+    day, as RS-4). Ratnam et al. (2016) tie Indian heatwaves to the upper-level circulation. The plan names this
+    baseline without defining it, so this definition is ours.
+- **Information levels (bases):** B0-B3 as in RS-1 (own history; + season; + all Delhi inputs; + region), and a new
+  **B4 = B3 + the slow information given directly**: the 500 hPa PCs of the last 3 input days and the standardised
+  anomaly of the last 60 days.
+- **Keys (arms),** each with a random control (as many random eligible windows, equal weights, 10 seeds):
+  - RAFT: the shape of the last 14 days, as in RS-1 (built from the inputs);
+  - Rz: the 500 hPa pattern of the last 3 input days, as in the Rz entry (K = 5, cosine);
+  - LW: the last 60 days' standardised anomaly, as in RS-2 (m = 10, RMS distance).
+  - Values: the analogues' weekly means (RAFT: minus the query's last value; Rz and LW: standardised anomalies).
+- **Rule:** a key helps at a base when it beats both the base alone and its random control on all days, weeks 2 and 3
+  pooled, with the CI below 0 (paired cluster jackknife, the 4 validation blocks pooled, clusters = year x season of
+  the query date: 36).
+- **Predictions (written now):**
+  - **P20. The horizon alone creates no gain:** RAFT does not help at B1, B2 or B3, in either family. There is no
+    correction for these 6 tests, so a single narrow pass would be weak evidence; it is reported with its p-value.
+  - **P21. The slow information exists:** B4 beats B3 on all days (weeks 2 and 3 pooled, CI below 0) in at least one
+    family.
+  - **P22. Retrieval delivers it only where it is missing:** Rz helps at B3 in at least one family, and at B4 in
+    neither.
+  - **P23. The direct route is at least as good:** B1 + Rz does not beat the Ratnam-style baseline (CI not below 0),
+    in either family.
+  - **P24. Little is predictable at week 3:** no model's week-3 RMSE is more than 10% below climatology's, in either
+    family.
+  - LW has no prediction (exploratory; it gave nothing at 1-5 days).
+  - Reported with no rule: week 1, each week alone, and the hot season (Mar 15-Jul 31, 12 clusters). GNA's "gains
+    grow with the horizon" is read from week 1 to week 3, descriptively.
+- **Reading rule.**
+  - P20-P22 hold: the principle predicts where retrieval helps at longer leads, and the horizon alone does not. This
+    is the paper's test of the principle outside the setting it was found in.
+  - P20 fails: a key built from the inputs helps at 2-3 weeks, as GNA's horizon finding suggests and against our
+    principle as stated. Reported as such.
+  - P21 fails: there is no slow information to deliver in this form, so P22 cannot test the principle (reported,
+    not read).
+  - P21 holds but Rz does not help at B3: retrieval is a weak channel for information that exists, as RS-4 found at
+    1-5 days.
+- **Code and outputs:**
+  - `retrieval_study/long_lead.py` (new; reuses the testbed, RAFT, the Rz key and LW), with tests on synthetic data.
+  - Results go to `retrieval_study/results/step9.{md,json}`.
+  - Nothing under the locked folders changes, there is no new dependency, and nothing is downloaded (the 500 hPa data
+    for 1980-2018 are on disk).
+  - Time: well under an hour.
