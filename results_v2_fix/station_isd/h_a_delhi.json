@@ -1,0 +1,459 @@
+{
+  "low/acclimatised": {
+    "limit": 30.0,
+    "alert_days": 1355,
+    "unclassified_days": 324,
+    "best_past_window": "10-14",
+    "primary_diff": {
+      "estimate": 0.03395149786019974,
+      "se": 0.00673177028314408,
+      "ci_low": 0.01913497136585373,
+      "ci_high": 0.048768024354545754,
+      "n_clusters": 12,
+      "n_unsafe_hours": 3505
+    },
+    "supported": true,
+    "share_outside W1 12-4 pm (HAP p.155)": {
+      "estimate": 0.5700216663383888,
+      "se": 0.0039696256811680136,
+      "ci_low": 0.5619987535654524,
+      "ci_high": 0.5780445791113252,
+      "n_clusters": 41,
+      "n_unsafe_hours": 10154
+    },
+    "share_outside W2 1-5 pm (HAP p.81)": {
+      "estimate": 0.6266495962182391,
+      "se": 0.004456081364502724,
+      "ci_low": 0.6176435198352402,
+      "ci_high": 0.635655672601238,
+      "n_clusters": 41,
+      "n_unsafe_hours": 10154
+    },
+    "share_outside W3 12-3 pm (IMD public)": {
+      "estimate": 0.6574748867441402,
+      "se": 0.0036479958472738273,
+      "ci_low": 0.6501020121132756,
+      "ci_high": 0.6648477613750049,
+      "n_clusters": 41,
+      "n_unsafe_hours": 10154
+    }
+  },
+  "low/unacclimatised": {
+    "limit": 29.0,
+    "alert_days": 1355,
+    "unclassified_days": 324,
+    "best_past_window": "10-14",
+    "primary_diff": {
+      "estimate": 0.012999290947766473,
+      "se": 0.0048133424229552515,
+      "ci_low": 0.002405195704402433,
+      "ci_high": 0.023593386191130515,
+      "n_clusters": 12,
+      "n_unsafe_hours": 4231
+    },
+    "supported": true,
+    "share_outside W1 12-4 pm (HAP p.155)": {
+      "estimate": 0.60253766851705,
+      "se": 0.003441517251196321,
+      "ci_low": 0.5955821026953426,
+      "ci_high": 0.6094932343387575,
+      "n_clusters": 41,
+      "n_unsafe_hours": 12610
+    },
+    "share_outside W2 1-5 pm (HAP p.81)": {
+      "estimate": 0.6335448057097541,
+      "se": 0.003208862150704995,
+      "ci_low": 0.627059453386079,
+      "ci_high": 0.6400301580334292,
+      "n_clusters": 41,
+      "n_unsafe_hours": 12610
+    },
+    "share_outside W3 12-3 pm (IMD public)": {
+      "estimate": 0.6918318794607454,
+      "se": 0.003242662816310892,
+      "ci_low": 0.6852782134436383,
+      "ci_high": 0.6983855454778526,
+      "n_clusters": 41,
+      "n_unsafe_hours": 12610
+    }
+  },
+  "moderate/acclimatised": {
+    "limit": 28.0,
+    "alert_days": 1355,
+    "unclassified_days": 324,
+    "best_past_window": "10-14",
+    "primary_diff": {
+      "estimate": 0.003729024238657508,
+      "se": 0.001665878992282198,
+      "ci_low": 6.244929813597642e-05,
+      "ci_high": 0.007395599179179039,
+      "n_clusters": 12,
+      "n_unsafe_hours": 4827
+    },
+    "supported": true,
+    "share_outside W1 12-4 pm (HAP p.155)": {
+      "estimate": 0.6349489271268938,
+      "se": 0.003312966560220839,
+      "ci_low": 0.6282531719431238,
+      "ci_high": 0.6416446823106637,
+      "n_clusters": 41,
+      "n_unsafe_hours": 14587
+    },
+    "share_outside W2 1-5 pm (HAP p.81)": {
+      "estimate": 0.6489339823130185,
+      "se": 0.002597826782951262,
+      "ci_low": 0.6436835785337172,
+      "ci_high": 0.6541843860923198,
+      "n_clusters": 41,
+      "n_unsafe_hours": 14587
+    },
+    "share_outside W3 12-3 pm (IMD public)": {
+      "estimate": 0.7229039555768835,
+      "se": 0.002857502359720892,
+      "ci_low": 0.7171287278799094,
+      "ci_high": 0.7286791832738575,
+      "n_clusters": 41,
+      "n_unsafe_hours": 14587
+    }
+  },
+  "moderate/unacclimatised": {
+    "limit": 26.0,
+    "alert_days": 1355,
+    "unclassified_days": 324,
+    "best_past_window": "9-13",
+    "primary_diff": {
+      "estimate": 0.0,
+      "se": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n_clusters": 12,
+      "n_unsafe_hours": 5676
+    },
+    "supported": false,
+    "share_outside W1 12-4 pm (HAP p.155)": {
+      "estimate": 0.6869258767115374,
+      "se": 0.002317808818508188,
+      "ci_low": 0.6822414103490156,
+      "ci_high": 0.6916103430740591,
+      "n_clusters": 41,
+      "n_unsafe_hours": 17309
+    },
+    "share_outside W2 1-5 pm (HAP p.81)": {
+      "estimate": 0.6875613842509677,
+      "se": 0.002135239197138346,
+      "ci_low": 0.683245904857214,
+      "ci_high": 0.6918768636447213,
+      "n_clusters": 41,
+      "n_unsafe_hours": 17309
+    },
+    "share_outside W3 12-3 pm (IMD public)": {
+      "estimate": 0.7651510774741463,
+      "se": 0.0017397477331189837,
+      "ci_low": 0.7616349161453985,
+      "ci_high": 0.7686672388028942,
+      "n_clusters": 41,
+      "n_unsafe_hours": 17309
+    }
+  },
+  "high/acclimatised": {
+    "limit": 26.0,
+    "alert_days": 1355,
+    "unclassified_days": 324,
+    "best_past_window": "9-13",
+    "primary_diff": {
+      "estimate": 0.0,
+      "se": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n_clusters": 12,
+      "n_unsafe_hours": 5676
+    },
+    "supported": false,
+    "share_outside W1 12-4 pm (HAP p.155)": {
+      "estimate": 0.6869258767115374,
+      "se": 0.002317808818508188,
+      "ci_low": 0.6822414103490156,
+      "ci_high": 0.6916103430740591,
+      "n_clusters": 41,
+      "n_unsafe_hours": 17309
+    },
+    "share_outside W2 1-5 pm (HAP p.81)": {
+      "estimate": 0.6875613842509677,
+      "se": 0.002135239197138346,
+      "ci_low": 0.683245904857214,
+      "ci_high": 0.6918768636447213,
+      "n_clusters": 41,
+      "n_unsafe_hours": 17309
+    },
+    "share_outside W3 12-3 pm (IMD public)": {
+      "estimate": 0.7651510774741463,
+      "se": 0.0017397477331189837,
+      "ci_low": 0.7616349161453985,
+      "ci_high": 0.7686672388028942,
+      "n_clusters": 41,
+      "n_unsafe_hours": 17309
+    }
+  },
+  "high/unacclimatised": {
+    "limit": 23.0,
+    "alert_days": 1355,
+    "unclassified_days": 324,
+    "best_past_window": "8-12",
+    "primary_diff": {
+      "estimate": 0.0,
+      "se": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n_clusters": 12,
+      "n_unsafe_hours": 6362
+    },
+    "supported": false,
+    "share_outside W1 12-4 pm (HAP p.155)": {
+      "estimate": 0.7222222222222222,
+      "se": 0.0011739507791799744,
+      "ci_low": 0.7198495791929906,
+      "ci_high": 0.7245948652514538,
+      "n_clusters": 41,
+      "n_unsafe_hours": 19512
+    },
+    "share_outside W2 1-5 pm (HAP p.81)": {
+      "estimate": 0.7222222222222222,
+      "se": 0.0011739507791799744,
+      "ci_low": 0.7198495791929906,
+      "ci_high": 0.7245948652514538,
+      "n_clusters": 41,
+      "n_unsafe_hours": 19512
+    },
+    "share_outside W3 12-3 pm (IMD public)": {
+      "estimate": 0.7916666666666666,
+      "se": 0.0008804630843849487,
+      "ci_low": 0.789887184394743,
+      "ci_high": 0.7934461489385902,
+      "n_clusters": 41,
+      "n_unsafe_hours": 19512
+    }
+  },
+  "very_high/acclimatised": {
+    "limit": 25.0,
+    "alert_days": 1355,
+    "unclassified_days": 324,
+    "best_past_window": "9-13",
+    "primary_diff": {
+      "estimate": 0.0,
+      "se": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n_clusters": 12,
+      "n_unsafe_hours": 5958
+    },
+    "supported": false,
+    "share_outside W1 12-4 pm (HAP p.155)": {
+      "estimate": 0.7028834557614296,
+      "se": 0.002021031780982618,
+      "ci_low": 0.6987987981658588,
+      "ci_high": 0.7069681133570005,
+      "n_clusters": 41,
+      "n_unsafe_hours": 18242
+    },
+    "share_outside W2 1-5 pm (HAP p.81)": {
+      "estimate": 0.7028834557614296,
+      "se": 0.002021031780982618,
+      "ci_low": 0.6987987981658588,
+      "ci_high": 0.7069681133570005,
+      "n_clusters": 41,
+      "n_unsafe_hours": 18242
+    },
+    "share_outside W3 12-3 pm (IMD public)": {
+      "estimate": 0.7771625918210723,
+      "se": 0.001515773835736961,
+      "ci_low": 0.7740990986243942,
+      "ci_high": 0.7802260850177504,
+      "n_clusters": 41,
+      "n_unsafe_hours": 18242
+    }
+  },
+  "very_high/unacclimatised": {
+    "limit": 20.0,
+    "alert_days": 1355,
+    "unclassified_days": 324,
+    "best_past_window": "7-11",
+    "primary_diff": {
+      "estimate": 0.0,
+      "se": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "n_clusters": 12,
+      "n_unsafe_hours": 6514
+    },
+    "supported": false,
+    "share_outside W1 12-4 pm (HAP p.155)": {
+      "estimate": 0.731815932706581,
+      "se": 0.000229576229743732,
+      "ci_low": 0.7313519418384467,
+      "ci_high": 0.7322799235747153,
+      "n_clusters": 41,
+      "n_unsafe_hours": 20210
+    },
+    "share_outside W2 1-5 pm (HAP p.81)": {
+      "estimate": 0.731815932706581,
+      "se": 0.000229576229743732,
+      "ci_low": 0.7313519418384467,
+      "ci_high": 0.7322799235747153,
+      "n_clusters": 41,
+      "n_unsafe_hours": 20210
+    },
+    "share_outside W3 12-3 pm (IMD public)": {
+      "estimate": 0.7988619495299356,
+      "se": 0.00017218217230784223,
+      "ci_low": 0.7985139563788347,
+      "ci_high": 0.7992099426810365,
+      "n_clusters": 41,
+      "n_unsafe_hours": 20210
+    }
+  },
+  "sensitivity_alert_population": {
+    "S1 IMD (2 days, Safdarjung)": {
+      "limit": 28.0,
+      "alert_days": 143,
+      "unclassified_days": 66,
+      "best_past_window": "9-13",
+      "primary_diff": {
+        "estimate": 0.003003003003002991,
+        "se": 0.00307952124881162,
+        "ci_low": -0.004278907625232262,
+        "ci_high": 0.010284913631238244,
+        "n_clusters": 8,
+        "n_unsafe_hours": 666
+      },
+      "supported": false,
+      "share_outside W1 12-4 pm (HAP p.155)": {
+        "estimate": 0.6664712778429074,
+        "se": 0.008503374593590783,
+        "ci_low": 0.6489923410379737,
+        "ci_high": 0.6839502146478411,
+        "n_clusters": 27,
+        "n_unsafe_hours": 1706
+      },
+      "share_outside W2 1-5 pm (HAP p.81)": {
+        "estimate": 0.6694021101992966,
+        "se": 0.0074235581581178515,
+        "ci_low": 0.6541427678658079,
+        "ci_high": 0.6846614525327853,
+        "n_clusters": 27,
+        "n_unsafe_hours": 1706
+      },
+      "share_outside W3 12-3 pm (IMD public)": {
+        "estimate": 0.7491207502930832,
+        "se": 0.0065964007909897005,
+        "ci_low": 0.7355616542781167,
+        "ci_high": 0.7626798463080497,
+        "n_clusters": 27,
+        "n_unsafe_hours": 1706
+      }
+    },
+    "S3 HAP departure >= +4": {
+      "limit": 28.0,
+      "alert_days": 519,
+      "unclassified_days": 324,
+      "best_past_window": "10-14",
+      "primary_diff": {
+        "estimate": 0.013527575442247641,
+        "se": 0.010356106420353976,
+        "ci_low": -0.009036442091818756,
+        "ci_high": 0.036091592976314035,
+        "n_clusters": 13,
+        "n_unsafe_hours": 1922
+      },
+      "supported": false,
+      "share_outside W1 12-4 pm (HAP p.155)": {
+        "estimate": 0.6374323567829818,
+        "se": 0.008147058858381491,
+        "ci_low": 0.621060229045744,
+        "ci_high": 0.6538044845202197,
+        "n_clusters": 50,
+        "n_unsafe_hours": 5359
+      },
+      "share_outside W2 1-5 pm (HAP p.81)": {
+        "estimate": 0.6555327486471356,
+        "se": 0.00513427998814402,
+        "ci_low": 0.6452150267224732,
+        "ci_high": 0.665850470571798,
+        "n_clusters": 50,
+        "n_unsafe_hours": 5359
+      },
+      "share_outside W3 12-3 pm (IMD public)": {
+        "estimate": 0.720470236984512,
+        "se": 0.007781877628960472,
+        "ci_low": 0.704831968402983,
+        "ci_high": 0.7361085055660409,
+        "n_clusters": 50,
+        "n_unsafe_hours": 5359
+      }
+    },
+    "ERA5 9-cell Tmax proxy": {
+      "limit": 28.0,
+      "alert_days": 582,
+      "unclassified_days": 0,
+      "best_past_window": "10-14",
+      "primary_diff": {
+        "estimate": 0.006831318970047295,
+        "se": 0.004590888936950206,
+        "ci_low": -0.0032731594518089872,
+        "ci_high": 0.016935797391903578,
+        "n_clusters": 12,
+        "n_unsafe_hours": 1903
+      },
+      "supported": false,
+      "share_outside W1 12-4 pm (HAP p.155)": {
+        "estimate": 0.6408450704225352,
+        "se": 0.005629847918581501,
+        "ci_low": 0.629448039152447,
+        "ci_high": 0.6522421016926235,
+        "n_clusters": 39,
+        "n_unsafe_hours": 6390
+      },
+      "share_outside W2 1-5 pm (HAP p.81)": {
+        "estimate": 0.6510172143974962,
+        "se": 0.004260559826092596,
+        "ci_low": 0.6423921619505565,
+        "ci_high": 0.6596422668444358,
+        "n_clusters": 39,
+        "n_unsafe_hours": 6390
+      },
+      "share_outside W3 12-3 pm (IMD public)": {
+        "estimate": 0.7280125195618153,
+        "se": 0.00466680886825573,
+        "ci_low": 0.7185650589248258,
+        "ci_high": 0.7374599801988049,
+        "n_clusters": 39,
+        "n_unsafe_hours": 6390
+      }
+    }
+  },
+  "by_decade_share_outside": {
+    "1980s": {
+      "n_unsafe_hours": 3804,
+      "W1 12-4 pm (HAP p.155)": 0.6332807570977919,
+      "W2 1-5 pm (HAP p.81)": 0.6516824395373291,
+      "W3 12-3 pm (IMD public)": 0.7197686645636172
+    },
+    "1990s": {
+      "n_unsafe_hours": 3325,
+      "W1 12-4 pm (HAP p.155)": 0.6300751879699248,
+      "W2 1-5 pm (HAP p.81)": 0.6463157894736842,
+      "W3 12-3 pm (IMD public)": 0.718796992481203
+    },
+    "2000s": {
+      "n_unsafe_hours": 3594,
+      "W1 12-4 pm (HAP p.155)": 0.6254869226488592,
+      "W2 1-5 pm (HAP p.81)": 0.6413466889259878,
+      "W3 12-3 pm (IMD public)": 0.7159154145798553
+    },
+    "2010s": {
+      "n_unsafe_hours": 3864,
+      "W1 12-4 pm (HAP p.155)": 0.6495859213250518,
+      "W2 1-5 pm (HAP p.81)": 0.6555383022774327,
+      "W3 12-3 pm (IMD public)": 0.7360248447204969
+    }
+  }
+}

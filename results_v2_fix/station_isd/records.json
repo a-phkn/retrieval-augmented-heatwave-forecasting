@@ -1,0 +1,42 @@
+{
+  "records": {
+    "safdarjung": {
+      "days": 16025,
+      "first": "1980-01-02",
+      "last": "2025-08-22",
+      "sha256": "547e70bf94cadb974b90c61fb4d2343a26e0a78e6e785cd60612df9806d7fcb1"
+    },
+    "ahmedabad": {
+      "days": 10669,
+      "first": "1982-01-01",
+      "last": "2013-04-30",
+      "sha256": "90938093d843e085e8c9eb87ff2a38fb8c517629809ce0b63a93141d7089712d"
+    },
+    "chennai": {
+      "days": 10876,
+      "first": "1982-01-01",
+      "last": "2013-04-30",
+      "sha256": "da5c4c0fab518e05c2f6d85482efcbc2fe9e21ef5dac4abb08de77c1b71aa3f0"
+    }
+  },
+  "h_a_decision": {
+    "registered": {
+      "p": 0.08222947055787985,
+      "p_holm": 0.1644589411157597,
+      "supported": false,
+      "n_clusters": 12
+    },
+    "a7": {
+      "p": null,
+      "p_holm": null,
+      "supported": null,
+      "n_clusters": 4
+    },
+    "a8": {
+      "p": 0.04682640656350774,
+      "p_holm": 0.09365281312701548,
+      "supported": false,
+      "n_clusters": 12
+    }
+  }
+}
