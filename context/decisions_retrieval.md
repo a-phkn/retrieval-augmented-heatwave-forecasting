@@ -653,3 +653,30 @@ PRE-REGISTERED when committed and pushed with the user's OK.**
     - For scale: Rz passed its screen for WBGT by 0.012 °C (RS-2), five times this, and gained 0.023 °C inside C3-hop
       (the RS-3 deviation).
     - P19 predicts that a stage 2 gain, if any, is below 0.014 °C.
+- **CLARIFICATION 2026-11-30 (two details the entry left open; no design change).** Written after stage 2 for Tmax
+  had started, with one seed's validation RMSE seen in the log (f1, seed 0: 2.054; C3-hop's seeds span 2.017-2.177 on
+  f1).
+  - The 5 values are standardised with the training windows' mean and SD before they are appended. C3-hop's inputs
+    are z-scores, and RS-4 scaled its 500 hPa scores the same way.
+  - The control's random draw for network seed s is RL-rand draw s, the draws RS-7 and stage 1 used.
+  - Before training, each fold rebuilds the key and repeats stage 1's reproduction check; the run stops if it fails.
+- **RESULT 2026-12-01, stage 2 for Tmax** (`retrieval_study/results/step8.{md,json}`; code `retrieval_study/learned_key.py`
+  `--train`, 8 tests; predictions `retrieval_study/predictions/A1prime_hw5_C3hop_RL/`). 40 networks (10 seeds x 4
+  folds) in about 4.3 hours. Every fold rebuilt the key and passed the reproduction check, and every seed trained to a
+  finite loss.
+  - **It does not help.** All days against C3-hop's saved forecasts: 2.065 -> 2.071 °C, +0.006 [-0.017, +0.028],
+    p = 0.62, 36 clusters.
+  - The RL-rand control is not needed (the rule runs it only if the key helps), so it was not run.
+  - **P19 held:** there is no gain, so it is below RS-7's 0.014 °C.
+  - By lead: within 0.015 °C of C3-hop at every lead (lead 1: 1.453 against 1.443; lead 5: 2.447 against 2.433).
+  - Heatwave days (no rule; 11 clusters): 1.827 -> 1.764, -0.063 [-0.216, +0.091], p = 0.38. The forecasts are a
+    little less cold on those days (mean error -1.25 -> -1.18 °C), but the CI is wide and spans 0: not evidence of a
+    gain.
+  - **Reading.**
+    - The reading rule names two outcomes and this is neither exactly: Tmax passed the screen, but training with the
+      key did not help. The nearest is the first: the learned key adds nothing to our best model, in either family
+      (WBGT failed the screen).
+    - For the paper: a learned key fixes the search (RS-7: it ranks the matching windows higher and improves the
+      ridge), but C3-hop already has what the search finds.
+    - Stage 1's Tmax pass was the smallest possible (p = 0.043); stage 2 is the stronger test, and it found nothing.
+    - RS-8 is complete; nothing further runs under it.

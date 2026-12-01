@@ -76,6 +76,46 @@ def test_the_screen_aligns_forecast_dates_with_training_windows_and_applies_its_
     assert lk.M_FIXED == 20  # fixed by RS-8 before stage 1
 
 
+def test_stage2_appends_each_windows_standardised_values_on_all_input_days():
+    from dataclasses import dataclass
+
+    @dataclass
+    class Split:
+        X: np.ndarray
+        query_dates: pd.Series
+
+    train_q = pd.date_range("2001-04-01", periods=6, freq="D")
+    val_q = pd.date_range("2010-04-01", periods=2, freq="D")
+    rng = np.random.default_rng(2)
+    tr, va = rng.normal(3.0, 2.0, size=(6, 5)), rng.normal(size=(2, 5))
+    values = lk.window_values(train_q, val_q, tr, va)
+    assert np.allclose(values.loc[train_q].mean(), 0) and np.allclose(values.loc[train_q].std(ddof=0), 1)
+    assert np.allclose(values.loc[val_q], (va - tr.mean(axis=0)) / tr.std(axis=0))  # scaled as the training windows
+    split = Split(X=np.zeros((2, lk.INPUT_DAYS, 3), np.float32), query_dates=pd.Series(val_q[::-1]))
+    out = lk.with_values(split, values)
+    assert out.X.shape == (2, lk.INPUT_DAYS, 8) and (out.X[:, :, :3] == 0).all()
+    assert np.allclose(out.X[0, :, 3:], values.loc[val_q[1]].to_numpy()[None, :])  # its own window, every input day
+    with pytest.raises(ValueError, match="no retrieved values"):
+        lk.with_values(Split(X=split.X, query_dates=pd.Series(pd.to_datetime(["2012-01-01", "2012-01-02"]))), values)
+    with pytest.raises(ValueError, match="twice"):
+        lk.window_values(train_q, train_q[:2], tr, va)
+
+
+def test_stage2_reading_applies_the_rule_the_control_and_p19():
+    def t(delta, hi):
+        return {"delta": delta, "ci_low": delta - 0.01, "ci_high": hi}
+
+    assert lk.stage2_reading({"vs C3-hop|all": t(-0.004, 0.002)}, "Tmax") == {
+        "helps": False, "control": "not needed", "P19": True}
+    assert lk.stage2_reading({"vs C3-hop|all": t(-0.020, -0.005)}, "Tmax") == {
+        "helps": True, "control": "due", "P19": False}  # a gain above RS-7's 0.014 on B3
+    both = {"vs C3-hop|all": t(-0.010, -0.002), "vs the RL-rand control|all": t(-0.006, -0.001)}
+    assert lk.stage2_reading(both, "Tmax") == {"helps": True, "control": "passed", "P19": True}
+    both["vs the RL-rand control|all"] = t(-0.001, 0.004)
+    assert lk.stage2_reading(both, "Tmax")["control"] == "failed"
+    assert lk.stage2_lines("Tmax", {"status": "not complete"})[-2] == "Not complete yet (not complete)."
+
+
 def test_the_random_control_uses_equal_weights():
     change = np.arange(20, dtype=float).reshape(4, 5)
     idx = np.array([[2, 0, 1], [3, 1, 0]])

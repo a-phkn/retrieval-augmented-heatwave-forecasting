@@ -15,10 +15,17 @@ retriever, on the RS-1 testbed. Development folds only: nothing from 2019 on is 
   RL-rand: m random eligible training windows, equal weights, RL's m, 10 seeds.
 - Diagnostics on validation queries, as RS-1d (i) and (ii): key-value Spearman and the oracle median percentile rank.
 
+RS-8 (pre-registered, commit 8b4d950): the same key with C3-hop. Stage 1 screens the key's values against C3-hop's
+saved errors; stage 2 trains C3-hop with them as 5 extra Delhi channels (only for a family that passed stage 1).
+
 Run from repo root:
     python -m retrieval_study.learned_key --family Tmax   -> retrieval_study/results/step7_Tmax.json
     python -m retrieval_study.learned_key --family WBGT   -> retrieval_study/results/step7_WBGT.json
     python -m retrieval_study.learned_key --report        -> retrieval_study/results/step7.{md,json}
+    python -m retrieval_study.learned_key --screen Tmax   -> retrieval_study/results/step8_screen_Tmax.json (stage 1)
+    python -m retrieval_study.learned_key --screen-report -> retrieval_study/results/step8.{md,json}
+    python -m retrieval_study.learned_key --train Tmax    -> retrieval_study/predictions/A1prime_hw5_C3hop_RL/ (stage 2)
+    python -m retrieval_study.learned_key --train Tmax --control   (the RL-rand control, *_RLrand)
 """
 from __future__ import annotations
 
@@ -26,7 +33,7 @@ import argparse
 import copy
 import json
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -38,7 +45,7 @@ from retrieval_study.step1 import SHORT, STRATA, STRATUM_NAMES, _d, _rmse, _test
 from retrieval_study.testbed import (
     BASE_NAMES, BASES, RANDOM_SEEDS, FoldData, _fold_seed, _seed, long_rows, run_arm, select_fit_predict,
 )
-from training.folds import FOLDS
+from training.folds import FOLDS, INPUT_DAYS, SplitArrays
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = REPO_ROOT / "retrieval_study" / "results"
@@ -463,11 +470,7 @@ def screen_family(short: str) -> dict:
         t0 = time.time()
         fd = FoldData.build(fold, family)
         frl = fold_rl(fd, fit_learned_key(fd))
-        b3 = run_rl(fd, "B3", frl)  # reproduction check against RS-7's own B3 setting
-        check[fold] = {"m": b3["m"], "stop_rmse": b3["stop_rmse"], "rs7_m": step7[fold]["B3"]["rl_m"],
-                       "rs7_stop_rmse": step7[fold]["B3"]["rl_stop_rmse"],
-                       "same": bool(b3["m"] == step7[fold]["B3"]["rl_m"]
-                                    and abs(b3["stop_rmse"] - step7[fold]["B3"]["rl_stop_rmse"]) < 1e-9)}
+        check[fold] = key_check(fd, frl, step7)  # reproduction check against RS-7's own B3 setting
         nf = NetworkForecasts.load(fd, PRED_DIR, C3HOP[short])
         rows = align_rows(fd.train.q, nf.inner.index)
         change = raft.offset_values(fd.train.future, fd.train.last)
@@ -491,12 +494,14 @@ def screen_family(short: str) -> dict:
             "minutes": (time.time() - t_all) / 60}
 
 
-def write_screen_report(results: dict[str, dict]) -> dict:
+def write_screen_report(results: dict[str, dict], stage2: dict[str, dict] | None = None) -> dict:
     passes = {short: r["passes"] for short, r in results.items()}
     p18 = not any(passes.values())
-    L = ["# Retrieval study, step 8, stage 1: the learned key as an add-on to C3-hop (RS-8)", "",
+    L = ["# Retrieval study, step 8: the learned key with C3-hop (RS-8)", "",
          "Pre-registered in `context/decisions_retrieval.md` (RS-8, commit 8b4d950) before anything was run. "
-         "Development folds only; no network is trained. A ridge maps the learned key's retrieved values (m = 20) to "
+         "Development folds only.", "",
+         "## Stage 1: a relevance screen (no network is trained)", "",
+         "A ridge maps the learned key's retrieved values (m = 20) to "
          "C3-hop's error, fitted on C3-hop's saved forecasts for each fold's last 2 training years, and the same is done "
          "with random windows. Δ = RMSE change (°C); negative = the first-named is better; [95% CI] from the "
          "paired cluster jackknife.", "",
@@ -508,7 +513,7 @@ def write_screen_report(results: dict[str, dict]) -> dict:
             L.append(f"| {short} | {STRATUM_NAMES[s]} | {r['rmse']['alone'][s]:.3f} | {r['rmse']['+real'][s]:.3f} | "
                      f"{_d(t[f'+RL vs +RL-rand|{s}'])} | {_d(t[f'+RL vs alone|{s}'])} | "
                      f"{_d(t[f'+RL-rand vs alone|{s}'])} |")
-    L += ["", "## The rule and the prediction", "",
+    L += ["", "### The rule and the prediction", "",
           "Stage 1 passes for a family when + RL beats + RL-rand on all days with the CI below 0; only then does stage 2 "
           "(C3-hop trained with the learned key) run for that family.", ""]
     for short, ok in passes.items():
@@ -520,12 +525,187 @@ def write_screen_report(results: dict[str, dict]) -> dict:
           "On heatwave days both add-ons, real and random alike, raise C3-hop's error: a correction fitted on all of "
           "2 years' days pulls the forecasts toward typical days (RS-1c). Only the comparison with the random add-on "
           "isolates what the learned key itself carries.", "",
-          "## Reproduction check", "",
+          "### Reproduction check", "",
           "The learned key was rebuilt with RS-7's seeds. Its B3 setting matches RS-7's in every fold: "
           + ("yes." if all(c["same"] for r in results.values() for c in r["reproduction_check"].values())
              else "NO: see `step8.json`."), ""]
+    for short, r in (stage2 or {}).items():
+        L += stage2_lines(short, r)
     (OUT_DIR / "step8.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     return {"passes": passes, "P18": p18}
+
+
+# ------------------------------------------------------------------ RS-8 stage 2: C3-hop trained with the learned key
+
+STAGE2_DIR = REPO_ROOT / "retrieval_study" / "predictions"
+CKPT_DIR = REPO_ROOT / "retrieval_study" / "checkpoints"
+RL_SUFFIX, CONTROL_SUFFIX = "_RL", "_RLrand"
+
+
+def window_values(train_q: pd.DatetimeIndex, val_q: pd.DatetimeIndex, tr: np.ndarray, va: np.ndarray) -> pd.DataFrame:
+    """Every window's 5 values, indexed by query date (training then validation windows). Each value is standardised
+    with the training windows' mean and SD, as RS-4 scaled its 500 hPa scores (the network's inputs are z-scores)."""
+    if not (np.isfinite(tr).all() and np.isfinite(va).all()):
+        raise ValueError("a window has no retrieved values")
+    q = pd.DatetimeIndex(train_q).append(pd.DatetimeIndex(val_q))
+    if q.has_duplicates:
+        raise ValueError("a window appears twice")
+    mu, sd = tr.mean(axis=0), tr.std(axis=0)
+    sd = np.where(sd > 0, sd, 1.0)
+    return pd.DataFrame((np.vstack([tr, va]) - mu) / sd, index=q)
+
+
+def with_values(split: SplitArrays, values: pd.DataFrame) -> SplitArrays:
+    """The split with each window's 5 values appended as extra Delhi channels, the same on all 14 input days."""
+    v = values.reindex(pd.DatetimeIndex(split.query_dates))
+    if v.isna().any().any():
+        raise ValueError("a window has no retrieved values")
+    z = np.repeat(v.to_numpy(dtype=np.float32)[:, None, :], INPUT_DAYS, axis=1)
+    return replace(split, X=np.concatenate([split.X, z], axis=2))
+
+
+def control_values(fd: FoldData, draw: int) -> pd.DataFrame:
+    """The control's values for one random draw: M_FIXED random eligible training windows, equal weights (RL-rand)."""
+    change = raft.offset_values(fd.train.future, fd.train.last)
+    idx_tr, idx_va = rand_draws(fd, draw)
+    return window_values(fd.train.q, fd.val.q, random_values(idx_tr, change, M_FIXED),
+                         random_values(idx_va, change, M_FIXED))
+
+
+def key_check(fd: FoldData, frl: FoldRL, step7: dict) -> dict:
+    """Stage 1's reproduction check: the rebuilt key gives RS-7's B3 setting (m and stop-block RMSE)."""
+    b3, old = run_rl(fd, "B3", frl), step7[fd.fold]["B3"]
+    return {"m": b3["m"], "stop_rmse": b3["stop_rmse"], "rs7_m": old["rl_m"], "rs7_stop_rmse": old["rl_stop_rmse"],
+            "same": bool(b3["m"] == old["rl_m"] and abs(b3["stop_rmse"] - old["rl_stop_rmse"]) < 1e-9)}
+
+
+def train_family(short: str, folds: list[str], seeds: list[int] | None = None, control: bool = False) -> None:
+    """Stage 2: C3-hop exactly as frozen (its own config, training.train_unified.train_one_seed_graph) plus the learned
+    key's 5 values (m = 20) as extra Delhi channels. control=True: RL-rand values instead, the random draw numbered
+    as the network seed. Development folds only; a fold whose predictions exist is skipped, so a run can be resumed."""
+    import torch
+
+    from evaluation.predict_v1 import long_frame
+    from training import train_unified as tu
+    from training.folds import build_fold
+    from training.graph_data import build_upstream, load_upstream
+
+    if any(f not in FOLDS for f in folds):
+        raise ValueError(f"RS-8 uses the development folds only: {folds}")
+    cfg = tu.load_config(REPO_ROOT / "configs" / f"{C3HOP[short]}.json")
+    rid = cfg["run_id"] + (CONTROL_SUFFIX if control else RL_SUFFIX)
+    seeds = cfg["seeds"] if seeds is None else seeds
+    torch.set_num_threads(int(cfg.get("threads", 8)))
+    step7 = json.loads((OUT_DIR / f"step7_{short}.json").read_text(encoding="utf-8"))["settings"]
+    up_table = load_upstream(include_test=False)
+    for fold in folds:
+        out = STAGE2_DIR / rid / f"{fold}.parquet"
+        if out.exists():
+            print(f"[{rid} {fold}] already done, skipped", flush=True)
+            continue
+        t0 = time.time()
+        fd = FoldData.build(fold, SHORT[short])
+        real, check = None, None
+        if not control:
+            frl = fold_rl(fd, fit_learned_key(fd))
+            check = key_check(fd, frl, step7)
+            if not check["same"]:
+                raise RuntimeError(f"the rebuilt key differs from RS-7's in {fold}: {check}")
+            real = window_values(fd.train.q, fd.val.q, frl.tr[M_FIXED], frl.va[M_FIXED])
+        data = build_fold(fold, cfg["target"], cfg["labels"], target_form=cfg["target_form"])
+        fit, stop = tu.fit_and_stop_sets(data, cfg["early_stop"])
+        upd = build_upstream(fold, up_table)
+        pos_fit, pos_stop, pos_val = (upd.positions(a.query_dates) for a in (fit, stop, data.val))
+        upd_x, upd_adj = torch.from_numpy(upd.x), torch.from_numpy(upd.adj)
+        frames, logs = [], []
+        for seed in seeds:
+            values = control_values(fd, seed) if control else real
+            f_in, s_in, v_in = (with_values(a, values) for a in (fit, stop, data.val))
+            log: dict = {}
+            model = tu.train_one_seed_graph(seed, f_in, s_in, float(cfg["hot_weight"]), cfg["graph"], upd,
+                                            pos_fit, pos_stop, log=log, hp=cfg.get("hparams"))
+            ckpt = CKPT_DIR / rid / fold / f"seed_{seed}" / "checkpoint.pt"
+            ckpt.parent.mkdir(parents=True, exist_ok=True)
+            torch.save(model.state_dict(), ckpt)
+            pred = data.to_raw(tu.predict_graph(model, v_in.X, pos_val, upd_x, upd_adj), "val")
+            frames.append(long_frame(rid, seed, data.val.query_dates, pred, data.val.y_raw, data.val.stratum))
+            logs.append({"seed": seed, "epochs": len(log.get("val_curve", [])), "finite": bool(log.get("finite")),
+                         "best_stop_loss": float(min(log.get("val_curve", [np.nan])))})
+            rmse = float(np.sqrt(np.mean(frames[-1]["error"] ** 2)))
+            print(f"  [{rid} {fold}] seed {seed}: val RMSE {rmse:.4f} ({time.time() - t0:.0f} s)", flush=True)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        (out.parent / f"{fold}_training_log.json").write_text(json.dumps(
+            {"m": M_FIXED, "n_features_delhi": int(fit.X.shape[2]) + 5, "key_check": check, "seeds": logs,
+             "wall_seconds": round(time.time() - t0, 1)}, indent=1, default=float) + "\n", encoding="utf-8")
+        pd.concat(frames, ignore_index=True).to_parquet(out, index=False)
+        print(f"[{rid} {fold}] done in {time.time() - t0:.0f} s", flush=True)
+
+
+P19_LIMIT = {"Tmax": 0.014, "WBGT": 0.005}  # RS-7's B3 gains (°C), as RS-8's P19 states them
+
+
+def stage2_reading(tests: dict, short: str) -> dict:
+    """RS-8's stage 2 rule: the run helps if its all-days CI against C3-hop is below 0. Only then is the RL-rand
+    control run, and the learned key must beat it on all days too. P19: the all-days gain is smaller than RS-7's on
+    B3 (a change above -P19_LIMIT, which a loss also satisfies)."""
+    t = tests["vs C3-hop|all"]
+    helps = bool(t["ci_high"] < 0)
+    ctl = tests.get("vs the RL-rand control|all")
+    control = ("not needed" if not helps else "due" if ctl is None
+               else "passed" if ctl["ci_high"] < 0 else "failed")
+    return {"helps": helps, "control": control, "P19": bool(t["delta"] > -P19_LIMIT[short])}
+
+
+def stage2_results(short: str) -> dict:
+    """Stage 2 for one family against C3-hop's saved forecasts (same seeds, folds and windows), and against the
+    RL-rand control once it exists."""
+    from evaluation.compare_v2 import compare, rmse_by
+    from retrieval_study.z500_direct import bias, load
+
+    base = C3HOP[short]
+    mine = STAGE2_DIR / (base + RL_SUFFIX)
+    if not all((mine / f"{f}.parquet").exists() for f in FOLDS):
+        return {"status": "not complete"}
+    child = load(mine)
+    refs = {"C3-hop": REPO_ROOT / "predictions_v2" / base}
+    control = STAGE2_DIR / (base + CONTROL_SUFFIX)
+    if all((control / f"{f}.parquet").exists() for f in FOLDS):
+        refs["the RL-rand control"] = control
+    keys = ("parent", "child", "delta", "ci_low", "ci_high", "p_value", "n_clusters")
+    r = {"rmse": {s: rmse_by(child if s == "all" else child[child["stratum"] == s]) for s in ("all", "extreme")},
+         "by_lead": [rmse_by(child[child["lead"] == L]) for L in range(1, 6)], "bias": bias(child), "tests": {}}
+    for name, path in refs.items():
+        parent = load(path)
+        r[f"by_lead {name}"] = [rmse_by(parent[parent["lead"] == L]) for L in range(1, 6)]
+        r[f"bias {name}"] = bias(parent)
+        for s in ("all", "extreme"):
+            t = compare(parent, child, s)
+            r["tests"][f"vs {name}|{s}"] = {k: t[k] for k in keys}
+    r["reading"] = stage2_reading(r["tests"], short)
+    return r
+
+
+def stage2_lines(short: str, r: dict) -> list[str]:
+    L = [f"## Stage 2: C3-hop trained with the learned key ({short})", ""]
+    if r.get("status"):
+        return L + [f"Not complete yet ({r['status']}).", ""]
+    L += ["C3-hop as frozen, plus the key's 5 values (m = 20, standardised on the training windows) as extra Delhi "
+          "channels on its 14 input days; 10 seeds x 4 folds. Compared with C3-hop's saved forecasts for the same seeds, "
+          "folds and windows. RMSE in °C (mean of the seeds' RMSE); Δ = new minus old (negative = the key helps).", "",
+          "| Compared with | Days | Its RMSE | RMSE with the key | Δ [95% CI] |", "|---|---|---|---|---|"]
+    for key, t in r["tests"].items():
+        name, s = key[3:].split("|")
+        L.append(f"| {name} | {STRATUM_NAMES[s]} | {t['parent']:.3f} | {t['child']:.3f} | {_d(t)} |")
+    L += ["", "| Lead | 1 | 2 | 3 | 4 | 5 |", "|---|---|---|---|---|---|"]
+    L += [f"| {key[len('by_lead '):]} | " + " | ".join(f"{x:.3f}" for x in vals) + " |"
+          for key, vals in r.items() if key.startswith("by_lead ")]
+    L += ["| C3-hop + the learned key | " + " | ".join(f"{x:.3f}" for x in r["by_lead"]) + " |", ""]
+    rd, t = r["reading"], r["tests"]["vs C3-hop|all"]
+    L += [f"- The rule (all-days CI against C3-hop below 0): {'it helps' if rd['helps'] else 'it does not help'} "
+          f"({t['delta']:+.4f} [{t['ci_low']:+.4f}, {t['ci_high']:+.4f}]).",
+          f"- The RL-rand control: {rd['control']}.",
+          f"- P19 (a gain smaller than RS-7's on B3, {P19_LIMIT[short]} °C): {'held' if rd['P19'] else 'failed'}.", ""]
+    return L
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -533,9 +713,16 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--family", choices=sorted(SHORT))
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--screen", choices=sorted(SHORT), help="RS-8 stage 1 for one family")
-    ap.add_argument("--screen-report", action="store_true", help="RS-8 stage 1 report from both families' results")
+    ap.add_argument("--screen-report", action="store_true",
+                    help="RS-8 report: stage 1 from both families' results, and stage 2 for a family that passed")
+    ap.add_argument("--train", choices=sorted(SHORT), help="RS-8 stage 2: train C3-hop with the learned key")
+    ap.add_argument("--control", action="store_true", help="with --train: the RL-rand control run")
+    ap.add_argument("--folds", nargs="*", default=list(FOLDS))
+    ap.add_argument("--seeds", nargs="*", type=int, default=None)
     args = ap.parse_args(argv)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    if args.train:
+        train_family(args.train, args.folds, args.seeds, control=args.control)
     if args.screen:
         res = screen_family(args.screen)
         (OUT_DIR / f"step8_screen_{args.screen}.json").write_text(json.dumps(res, indent=2, default=float) + "\n",
@@ -543,9 +730,10 @@ def main(argv: list[str] | None = None) -> None:
         print(f"wrote {OUT_DIR / f'step8_screen_{args.screen}.json'}")
     if args.screen_report:
         results = {s: json.loads((OUT_DIR / f"step8_screen_{s}.json").read_text(encoding="utf-8")) for s in SHORT}
-        out = write_screen_report(results)
-        (OUT_DIR / "step8.json").write_text(json.dumps({"stage1": results, "reading": out}, indent=2, default=float)
-                                            + "\n", encoding="utf-8")
+        stage2 = {s: stage2_results(s) for s, r in results.items() if r["passes"]}
+        out = write_screen_report(results, stage2)
+        (OUT_DIR / "step8.json").write_text(json.dumps({"stage1": results, "reading": out, "stage2": stage2},
+                                                       indent=2, default=float) + "\n", encoding="utf-8")
         print(f"wrote {OUT_DIR / 'step8.md'}")
     if args.family:
         res = run_family(args.family)

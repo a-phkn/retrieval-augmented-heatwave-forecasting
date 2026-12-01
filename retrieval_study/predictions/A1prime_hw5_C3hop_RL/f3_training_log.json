@@ -1,0 +1,74 @@
+{
+ "m": 20,
+ "n_features_delhi": 18,
+ "key_check": {
+  "m": 20,
+  "stop_rmse": 1.8781657961709948,
+  "rs7_m": 20,
+  "rs7_stop_rmse": 1.8781657961709948,
+  "same": true
+ },
+ "seeds": [
+  {
+   "seed": 0,
+   "epochs": 19,
+   "finite": true,
+   "best_stop_loss": 0.08556514233350754
+  },
+  {
+   "seed": 1,
+   "epochs": 14,
+   "finite": true,
+   "best_stop_loss": 0.0877690464258194
+  },
+  {
+   "seed": 2,
+   "epochs": 16,
+   "finite": true,
+   "best_stop_loss": 0.08698728680610657
+  },
+  {
+   "seed": 3,
+   "epochs": 14,
+   "finite": true,
+   "best_stop_loss": 0.08285383135080338
+  },
+  {
+   "seed": 4,
+   "epochs": 17,
+   "finite": true,
+   "best_stop_loss": 0.08465178310871124
+  },
+  {
+   "seed": 5,
+   "epochs": 17,
+   "finite": true,
+   "best_stop_loss": 0.08436158299446106
+  },
+  {
+   "seed": 6,
+   "epochs": 17,
+   "finite": true,
+   "best_stop_loss": 0.08363045752048492
+  },
+  {
+   "seed": 7,
+   "epochs": 14,
+   "finite": true,
+   "best_stop_loss": 0.08366815000772476
+  },
+  {
+   "seed": 8,
+   "epochs": 15,
+   "finite": true,
+   "best_stop_loss": 0.08296988904476166
+  },
+  {
+   "seed": 9,
+   "epochs": 17,
+   "finite": true,
+   "best_stop_loss": 0.08327897638082504
+  }
+ ],
+ "wall_seconds": 3966.8
+}
