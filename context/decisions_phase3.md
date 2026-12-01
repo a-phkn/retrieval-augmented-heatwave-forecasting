@@ -400,6 +400,44 @@ Rules for this file:
   - The rebuild now also serves that study. Its station comparisons use GHCN files: Safdarjung's is misdated after
     2010 (the RESULT above), and Ahmedabad's and Chennai's come from the same source. So the rebuild adds Ahmedabad
     and Chennai airport, defined in its own pre-registration.
+- **CLARIFICATION 2026-12-01: (iii)'s second step, the P3-2 variants against the station (user: run it).** Written
+  with the code, before any number of this part was computed; no design change.
+  - **Station truth:** the records rebuilt in P3-7, which replaced the GHCN file in P3-7 step 3. That is
+    Safdarjung's `tmax`, with Palam's hourly maximum as the descriptive second station. The GHCN file's values from
+    2016 are not usable.
+  - **GraphCast 2020 is not run:** P3-2a and its download were dropped on 2026-11-21.
+  - **The variants are P3-2's**, computed by `followup/corrector.py` exactly as in its run (the corrections are
+    fitted on ERA5 errors). The script first checks that it reproduces `corrector.json`'s all-day RMSEs.
+  - **Scores and tests** are those of the 2026-11-10 clarification:
+    - the three views (against ERA5, against the station, station-mapped);
+    - each variant against C3-hop's ensemble mean under each truth, on all days, the heat season and station
+      heatwave days (label rule), with the clear-change rule;
+    - R-point warnings and the cold-bias split.
+  - **Added, descriptive:** P3-2's own comparisons ((b), (c) and (d) against the raw forecast; (d) against (b)),
+    with the station as the truth.
+  - Code: `followup/station_blend.py` -> `followup/results/station_blend.{md,json}`.
+- **RESULT 2026-12-01, (iii)'s second step** (`followup/results/station_blend.{md,json}`; code
+  `followup/station_blend.py`, 1 test; run after the CLARIFICATION).
+  - The script reproduces P3-2's all-day RMSEs exactly (largest difference 2e-16).
+  - Rows: the days the station observed, to August 2025. IFS and GFS have 6 clusters; AIFS and AIFS Single have 3
+    (no CI).
+  - **The ranking does not change.** No variant changes order with C3-hop, by the clear-change rule, at either
+    station.
+  - **P3-2's conclusions hold with the station as the truth.**
+    - C3-hop adds to GFS ((d) against (b)): Safdarjung -0.368 [-0.685, -0.051], Palam -0.417 [-0.671, -0.164].
+    - For IFS the blend's gain stays inside the CI: Safdarjung -0.107 [-0.296, +0.081], Palam -0.128 [-0.316,
+      +0.059].
+    - (b) corrects towards ERA5, so against Safdarjung its gains shrink (GFS -0.256 [-1.170, +0.658]). Against Palam
+      they hold (GFS -1.160 [-1.875, -0.444]).
+  - **On station heatwave days, blending in C3-hop makes the forecasts colder against the station too.**
+    - IFS's mean error there: -0.46 °C raw, -0.30 after (b), -0.79 blended.
+    - AIFS Single: -1.21 after (b), -1.71 blended.
+    - C3-hop itself is 2.20 °C too cold there.
+  - Every forecast calibrated on ERA5 looks colder against Safdarjung, because ERA5 runs about 0.9 °C below it in
+    these years (P3-7). So the RMSEs against the station are higher than against ERA5.
+  - **Reading.** The station changes no conclusion of P3-2. C3-hop adds information only to GFS, and blending it into
+    ECMWF's forecasts makes heatwave days colder, whichever record is the truth. With 6 clusters (3 for the AIFS
+    models), this is fragile.
 
 **P3-4: Conformal forecast ranges. PRE-REGISTERED 2026-11-05 (user approved).**
 - Base: the test report's ranges: the recalibrated ensemble mean +/- a Gaussian width from the stop-block residual SD
