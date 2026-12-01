@@ -751,3 +751,45 @@ PRE-REGISTERED when committed and pushed with the user's OK.**
   - Nothing under the locked folders changes, there is no new dependency, and nothing is downloaded (the 500 hPa data
     for 1980-2018 are on disk).
   - Time: well under an hour.
+- **CLARIFICATION 2026-12-01 (written with the code, before any RS-9 number was computed; no design change).**
+  - RAFT's values are RS-1's, as "as in RS-1" says: each analogue's weekly means minus that analogue's own last input
+    value (RAFT's offset). "Minus the query's last value" in the Values line was a slip; it is R0's form in RS-1.
+  - RAFT keeps its three key periods (1, 2 and 4 days). The values are already weekly, so nothing is pooled: 3 values
+    per period, 9 in all. Its random control draws its windows independently for each period, so it has as many.
+  - "B1's terms" in the Ratnam-style baseline means all of B1's inputs (the last 14 days and the season). So P23
+    compares retrieval and direct use of the 500 hPa pattern on the same base.
+  - Every key uses the overlap rule alone. The Rz entry's episode and spacing rules are not applied, as for RAFT and
+    LW; the key itself (20 PCs of the last 3 days' fields, cosine, K = 5) is the Rz entry's.
+  - Every window needs the 60 days before its first forecast day (for LW and B4), so the first weeks of 1980 drop out
+    of the training windows. Each validation window is scored once, with clusters by its query date.
+- **RESULT 2026-12-01** (`retrieval_study/results/step9.{md,json}`, per family `step9_{Tmax,WBGT}.json`; code
+  `retrieval_study/long_lead.py`, 6 tests). It ran after the entry was committed and pushed (ea49d9b) and after the
+  CLARIFICATION. 4 development folds, both families, 36 clusters; about 15 minutes per family.
+  - **P20 held: the horizon alone creates no gain.** RAFT helps at none of B1-B3 in either family (at B3 against its
+    random control: Tmax +0.002, WBGT +0.000 °C, CIs include 0). Week by week, no key's gain against its random
+    control grows from week 1 to week 3 (descriptive).
+  - **P21 held, in Tmax only and narrowly:** B4 beats B3 by -0.031 [-0.060, -0.002], p = 0.037. WBGT: -0.009
+    [-0.027, +0.009].
+  - **P22 failed:** Rz helps at B3 in neither family (against B3 alone: Tmax -0.001 [-0.004, +0.002], WBGT -0.001
+    [-0.003, +0.002]), nor at B4.
+  - **P23 held, and the direct route is better:** B1 + Rz against the Ratnam-style baseline: Tmax +0.025 [-0.002,
+    +0.052], WBGT +0.051 [+0.027, +0.076].
+  - **P24 held: little is predictable at week 3.** The best week-3 RMSE is 1.9% below climatology's in Tmax (the
+    Ratnam-style baseline) and 5.1% in WBGT (B2).
+  - Weeks 2-3 against climatology (Tmax 2.024, WBGT 1.602 °C): damped persistence -0.046 [-0.085, -0.007] and -0.013
+    [-0.025, -0.001]; the Ratnam-style baseline -0.071 [-0.138, -0.005] and -0.068 [-0.109, -0.027]. The
+    Ratnam-style baseline is the best Tmax model at weeks 2-3 (1.953 °C). B1-B4 are not clearly better than
+    climatology in Tmax; in WBGT B2-B4 are (B2 -0.091 [-0.156, -0.026]).
+  - Retrieval helps only B0, the base without the season: Rz in both families (against B0: Tmax -0.034, WBGT -0.013;
+    both CIs below 0, and the same against its random control) and LW in Tmax (-0.196). LW (exploratory) helps
+    nowhere else.
+  - **Reading.**
+    - The reading rule's case "P21 holds but Rz does not help at B3" applies: retrieval is a weak channel for
+      information that exists, as RS-4 found at 1-5 days. The slow information helps Tmax at 2-3 weeks when given
+      directly (B4; the Ratnam-style baseline), and retrieval on the same 500 hPa pattern delivers none of it once the
+      model knows the season.
+    - A longer horizon does not by itself create a retrieval gain (P20), against a naive reading of GNA's horizon
+      finding.
+    - As at 1-5 days (RS-1), retrieval helps only the model that lacks the information (here, the season).
+    - Caveats: P21 rests on one family and a narrow CI, and every model's skill at weeks 2-3 is small (at most 6%
+      below climatology).
