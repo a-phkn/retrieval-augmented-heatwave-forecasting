@@ -1297,6 +1297,27 @@ against the saved documents; details in `sources/PHASE6_PART_D_RESULT.md`):
   complete.
 - Report: `retrieval_study/results/step8.md`.
 
+**Step 9: retrieval 2–3 weeks ahead (2026-12-01; pre-registered, development folds)**
+- **The test:** the straight-line model forecasts the weekly mean of Tmax and WBGT for weeks 1, 2 and 3. Three keys
+  are added at each information level, each against random past windows:
+  - RAFT's shape key, built from the inputs;
+  - the upper-air pattern (Rz);
+  - the last 60 days (LW).
+
+  A new level, B4, gets the upper-air pattern and the last 60 days directly.
+- **Little is predictable at 2–3 weeks:** the best model is only 2–6% better than climatology. Damped persistence and
+  a forecast from the season and the upper air (the "Ratnam-style" baseline) beat climatology in both families.
+- **A longer horizon creates no retrieval gain (as predicted):** RAFT adds nothing at any level that knows the season,
+  and no key's gain grows from week 1 to week 3.
+- **The upper-air key does not deliver what the upper air knows** (the prediction that it would failed):
+  - Given directly, the upper-air pattern and the last 60 days help Tmax: −0.031 °C, narrowly.
+  - Retrieving on the same pattern adds nothing once the model knows the season.
+  - The direct route also beats retrieval on that pattern: by 0.051 °C for WBGT (CI above 0) and 0.025 °C for Tmax.
+- **Retrieval helps only the model that does not know the season**, as at 1–5 days (step 1).
+- **So:** the principle holds at longer leads too. Retrieval helps only where the model lacks the information, and
+  even then it is a weak channel.
+- Report: `retrieval_study/results/step9.md`.
+
 **What this means for the paper:**
 - **The contribution is the explanation.** It is backed by three main kinds of evidence (the information ladder, the
   positive control and the oracle analogues) and one contrast case (the forecast-keyed analogue ensemble, which works).
@@ -1309,6 +1330,8 @@ against the saved documents; details in `sources/PHASE6_PART_D_RESULT.md`):
   It helps the straight-line model a little even with every input. But it adds nothing to C3-hop (step 8): the quick
   screen found almost nothing, and C3-hop trained with the key changed by +0.006 °C on all days (the CI includes 0).
   The network already has what the search finds.
+- **At 2–3 weeks too (step 9):** a longer horizon creates no retrieval gain. The upper-air information that helps Tmax
+  there is used better when given directly than through retrieval.
 - **What could help heatwave days:** information that tells a coming heatwave apart. The upper-air pattern is the
   only candidate that showed any. Given to C3-hop directly (step 4), it cuts the error in both families and, for
   Tmax, on heatwave days too (fragile; to be confirmed). It keeps its all-day gain on 2019–2021 (step 6,
@@ -1373,7 +1396,7 @@ is installed globally.
 
 ## 12. Open items
 
-Updated 2026-11-24. The forecasting research is complete: the protocol was frozen and the test run, §9.0. The
+Updated 2026-12-01. The forecasting research is complete: the protocol was frozen and the test run, §9.0. The
 critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code issues disclosed in
 `KNOWN_DEVIATIONS.md`, and the test lock and test outputs now checked automatically.
 - **The retrieval study** (§9.2), on the branch `retrieval-improvements`: why retrieval did not help, and what could.
@@ -1399,12 +1422,14 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
     the smallest margin (−0.0024 °C against a random add-on; the CI ends at −0.0001) and failed for WBGT. C3-hop
     trained with the key for Tmax did not improve: +0.006 °C [−0.017, +0.028] on all days, so its control was not
     needed. The learned key adds nothing to our best model.
-  - **Step 9: retrieval 2–3 weeks ahead (pre-registered 2026-12-01, not yet run).** The longer-lead prediction, on
-    the straight-line testbed with the development years: weekly means for weeks 2 and 3 (week 1 as the reference),
-    against climatology, damped persistence and a forecast from the season and the 500 hPa pattern (our definition of
-    the plan's "Ratnam-style" baseline). It predicts that the horizon alone creates no gain (RAFT adds nothing), that
-    the upper-air and 60-day information helps when given directly, and that the upper-air key helps only a model
-    that lacks it.
+  - **Step 9: retrieval 2–3 weeks ahead (complete 2026-12-01).** The longer-lead prediction, on the straight-line
+    testbed with the development years: weekly means for weeks 2 and 3 (week 1 as the reference), against
+    climatology, damped persistence and a forecast from the season and the 500 hPa pattern (our definition of the
+    plan's "Ratnam-style" baseline).
+    - Held: the horizon alone creates no gain (RAFT adds nothing); the upper-air and 60-day information helps when
+      given directly (Tmax only, −0.031 °C, narrowly); direct use beats retrieval on the same pattern; and little is
+      predictable at week 3 (the best model is 2–5% below climatology).
+    - Failed: the upper-air key helps a model that lacks the upper air. It adds nothing once the season is known.
   - Next, from the journal plan (Claude Docs, "Research Positioning and Journal Plan") and the heat-stress proposal
     (2026-11-22):
     - more cities (Jaipur and Nagpur): set aside by the user on 2026-11-29, so "one city only" stays a stated
@@ -1421,6 +1446,9 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
     - it covers fixed work windows, missed alerts, and a warning trigger with a guaranteed miss rate, in Delhi,
       Ahmedabad and Chennai;
     - it goes to a different journal: Environmental Research Letters, if the college lists cover it.
+    - On 2026-12-01 her branch, with our proposed amendments A7–A9 (`v2-station-fix`), was merged into
+      `retrieval-improvements`, so the final merge into `main` carries her study. Her own branch is untouched, and the
+      amendments stay proposed until she decides on them.
 - **Heat-stress items retired** (2026-11-24): `experiments-v2` covers all of these, so they are not run here (DROPPED
   lines in `context/decisions_phase3.md`):
   - our planned alert-miss and unsafe-hour analyses;
@@ -1445,8 +1473,8 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
   1. Step 6 (done).
   2. The station rebuild for Safdarjung, Palam, Ahmedabad and Chennai (P3-7): done (2026-11-27), with the
      Safdarjung station check rerun and the humidity check.
-  3. Step 8 (the learned key with C3-hop): done (2026-12-01, no gain). Next, longer leads: step 9, pre-registered
-     2026-12-01. More cities are set aside (2026-11-29).
+  3. Step 8 (the learned key with C3-hop): done (2026-12-01, no gain). Step 9 (longer leads): done (2026-12-01).
+     More cities are set aside (2026-11-29).
   4. The ECMWF-based trigger: done (A9, 2026-11-29, above).
   5. The blend with ECMWF's forecasts.
   6. At submission: the merge into `main`, the licence check and the code release.
@@ -1499,7 +1527,7 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
   - Later on 2026-11-24, P3-4 was dropped (covered by `experiments-v2`).
 - **The papers.** The README has the results, run instructions and data notes. Target journals, the fixes before
   submitting and where each item stands: the journal plan (Claude Docs, "Research Positioning and Journal Plan",
-  updated 2026-11-24). The code release (Zenodo DOI) needs the retrieval study merged into `main` and a check of the
+  updated 2026-12-01). The code release (Zenodo DOI) needs the retrieval study merged into `main` and a check of the
   data licences.
 - Optional, each needs a decision: a tuned Delhi-only LSTM (to remove the tuned-vs-untuned caveat on H1); a ridge on
   C3-hop's full inputs (a like-for-like H3 check); Chronos-2 with Delhi's other variables as inputs. Checked
@@ -1556,4 +1584,4 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
 | 2026-11-25 | Station rebuild (P3-7) pre-registered and built from NOAA's ISD reports for Safdarjung, Palam, Ahmedabad and Chennai. Safdarjung matches the public file on 1980–2008; its missing values from 2016 are filled from the next morning's 24-hour maximum (decided after the first results, and labelled so). Ahmedabad and Chennai are correct to 30 April 2013, when their 12-hour readings stop (840 days of 2011–2015, none after); Palam has only hourly readings, from 2002. |
 | 2026-11-27 | The Safdarjung station check rerun on the rebuilt record (post-test, descriptive): the ranking of our models does not change when the station is the truth; ERA5 explains 22% of C3-hop's 2.22 °C cold bias on the station's heatwave days, not 76%; ERA5 is 0.88 °C colder than the station in 2019–2025, after a step in 2011 whose cause is unknown. The humidity check (descriptive, using Safdarjung's 3-hourly readings by a change written before any value was read): ERA5 − station went from +0.01 °C in the 1990s to −0.49 °C in 2002–2011 (change −0.50 °C [−0.83, −0.20]), so the station shows ERA5's humidity jump around 2000–01 too, and a bigger one. Palam's dew point is not usable (a 4.3 °C jump when its reports change type in 2016). |
 | 2026-11-29 | The 2027 season (P3-6) dropped: not enough time. For Anushka's study, on the branch `v2-station-fix` (hers untouched), two proposed amendments. A8 reruns her station analyses on the rebuilt records: her window test has its 12 seasons back, and its decision is unchanged under her Holm rule (p 0.047, adjusted 0.094). A9 runs her warning trigger on ECMWF's WBGT forecasts (2024–2026, descriptive): the same miss rate with fewer false alarms, ahead of C3-hop and persistence at leads 2–5. Checked: the tuned Delhi-only LSTM, the full-input ridge and Chronos-2 with extra inputs have not been run. More cities set aside. Step 7 (pre-registered): a learned retrieval key ranks the truly matching windows at the 72nd–76th percentile (hand-made keys: 52nd–60th). It helps the straight-line testbed even with every input (Tmax −0.014, WBGT −0.005 °C; CIs below 0), so the step 2 argument failed as written. Step 8 tests it with C3-hop. Its quick screen passes for Tmax by the smallest margin (−0.0024 °C against random windows; the CI ends at −0.0001) and fails for WBGT, so only Tmax goes on to training C3-hop with the key. |
-| 2026-12-01 | Step 8 complete. C3-hop trained with the learned key for Tmax (40 networks) does not improve: all days 2.065 → 2.071 °C, +0.006 [−0.017, +0.028]; heatwave days −0.063 with a wide CI ([−0.216, +0.091]). Its random-window control was not needed, and the predicted gain below 0.014 °C held. The learned key finds better windows, but C3-hop already has what they tell it. Step 9 (longer leads) pre-registered the same day: weekly means 2–3 weeks ahead on the straight-line testbed, against climatology, damped persistence and a forecast from the season and the upper air. It predicts that the horizon alone creates no retrieval gain. |
+| 2026-12-01 | Step 8 complete. C3-hop trained with the learned key for Tmax (40 networks) does not improve: all days 2.065 → 2.071 °C, +0.006 [−0.017, +0.028]; heatwave days −0.063 with a wide CI ([−0.216, +0.091]). Its random-window control was not needed, and the predicted gain below 0.014 °C held. The learned key finds better windows, but C3-hop already has what they tell it. Step 9 (longer leads) pre-registered the same day: weekly means 2–3 weeks ahead on the straight-line testbed, against climatology, damped persistence and a forecast from the season and the upper air. It predicts that the horizon alone creates no retrieval gain. Anushka's study, with our proposed amendments A7–A9 (`v2-station-fix`), merged into `retrieval-improvements`; her branch is untouched and the amendments stay proposed. Step 9 complete: a longer horizon creates no retrieval gain (RAFT adds nothing at 2–3 weeks), the upper air given directly helps Tmax (−0.031 °C, narrowly) but retrieving on it adds nothing once the season is known, the direct route beats retrieval (WBGT +0.051 °C in its favour), and little is predictable at week 3 (the best model is 2–5% below climatology). |
