@@ -1272,21 +1272,29 @@ against the saved documents; details in `sources/PHASE6_PART_D_RESULT.md`):
 - **So our step 2 argument was wrong as stated.** We had said a key learned on the same inputs could add nothing.
   - A likely reason it can, not yet tested: averaging the 20 most similar windows is a nonlinear function of the
     inputs, which a straight-line model cannot build.
-  - C3-hop is a network and may already have it. That is the next test (step 8).
+  - C3-hop is a network and may already have it. Step 8 tested this: the key adds nothing to C3-hop.
 - Report: `retrieval_study/results/step7.md`.
 
-**Step 8, stage 1: a quick screen of the learned key with C3-hop (2026-11-29; pre-registered, development folds)**
-- **The test:** does the learned key say anything about C3-hop's errors? A straight-line correction is fitted from
-  the key's retrieved values to C3-hop's errors on its saved forecasts. It is compared with the same correction built
-  from random past windows. No network is trained.
-- **Tmax passes, by the smallest margin:** −0.0024 °C against random windows, with a CI that just clears zero
-  ([−0.0046, −0.0001]). That is about 0.1% of C3-hop's error. A correction for testing two families would remove it
-  (not part of the rule).
-- **WBGT fails:** −0.0008 °C, and the CI includes 0.
-- Neither correction beats C3-hop alone. Both make heatwave days worse, as every such correction has, because they
-  pull the forecasts toward ordinary days.
-- **By the rule, stage 2, training C3-hop with the learned key, is due for Tmax only** (about 4 hours of computing).
-  We predicted that any gain there is below 0.014 °C.
+**Step 8: the learned key with C3-hop (2026-11-29 to 2026-12-01; pre-registered, development folds)**
+- **Stage 1, a quick screen:** does the learned key say anything about C3-hop's errors? A straight-line correction is
+  fitted from the key's retrieved values to C3-hop's errors on its saved forecasts. It is compared with the same
+  correction built from random past windows. No network is trained.
+  - **Tmax passes, by the smallest margin:** −0.0024 °C against random windows, with a CI that just clears zero
+    ([−0.0046, −0.0001]). That is about 0.1% of C3-hop's error. A correction for testing two families would remove
+    it (not part of the rule).
+  - **WBGT fails:** −0.0008 °C, and the CI includes 0.
+  - Neither correction beats C3-hop alone. Both make heatwave days worse, as every such correction has, because they
+    pull the forecasts toward ordinary days.
+- **Stage 2, C3-hop trained with the key** (Tmax only, as the rule says; 40 networks, about 4.3 hours). The key's 5
+  values become extra inputs on each of the 14 input days.
+  - **It does not help:** all days 2.065 → 2.071 °C, +0.006 [−0.017, +0.028]. Every lead is within 0.015 °C of
+    C3-hop.
+  - Heatwave days look a little better (−0.063 °C), but the CI is wide ([−0.216, +0.091], 11 clusters), so this is
+    not evidence of a gain.
+  - The random-window control runs only if the key helps, so it was not needed. Our prediction (any gain below
+    0.014 °C) held.
+- **So:** the learned key finds better windows (step 7), but C3-hop already has what those windows tell it. Step 8 is
+  complete.
 - Report: `retrieval_study/results/step8.md`.
 
 **What this means for the paper:**
@@ -1297,9 +1305,10 @@ against the saved documents; details in `sources/PHASE6_PART_D_RESULT.md`):
   history, which is what our graph does.
 - **Why it doesn't help ours:** Delhi's daily heat, 1–5 days ahead, from inputs that already include the season and
   the region, is not such a case.
-- **One exception, being tested:** a key learned for the job (step 7) finds the right windows. It helps the
-  straight-line model a little even with every input. Whether it helps C3-hop is step 8. Its quick screen found almost
-  nothing: Tmax −0.002 °C against random windows, just past the bar, and WBGT nothing.
+- **The one exception does not reach our best model:** a key learned for the job (step 7) finds the right windows.
+  It helps the straight-line model a little even with every input. But it adds nothing to C3-hop (step 8): the quick
+  screen found almost nothing, and C3-hop trained with the key changed by +0.006 °C on all days (the CI includes 0).
+  The network already has what the search finds.
 - **What could help heatwave days:** information that tells a coming heatwave apart. The upper-air pattern is the
   only candidate that showed any. Given to C3-hop directly (step 4), it cuts the error in both families and, for
   Tmax, on heatwave days too (fragile; to be confirmed). It keeps its all-day gain on 2019–2021 (step 6,
@@ -1386,9 +1395,10 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
   - Step 7 (2026-11-29, pre-registered): a learned retrieval key finds far better-matching windows. It helps the
     straight-line testbed even with every input (Tmax −0.014, WBGT −0.005 °C), so the "nothing left to add" argument
     failed as written.
-  - **Step 8: the learned key with C3-hop.** The quick screen (2026-11-29) passes for Tmax by the smallest margin
-    (−0.0024 °C against a random add-on; the CI ends at −0.0001) and fails for WBGT. By the rule, C3-hop is trained
-    with the key for Tmax only (about 4 hours); the predicted gain is below 0.014 °C.
+  - **Step 8: the learned key with C3-hop (complete 2026-12-01).** The quick screen (2026-11-29) passed for Tmax by
+    the smallest margin (−0.0024 °C against a random add-on; the CI ends at −0.0001) and failed for WBGT. C3-hop
+    trained with the key for Tmax did not improve: +0.006 °C [−0.017, +0.028] on all days, so its control was not
+    needed. The learned key adds nothing to our best model.
   - Next, from the journal plan (Claude Docs, "Research Positioning and Journal Plan") and the heat-stress proposal
     (2026-11-22):
     - more cities (Jaipur and Nagpur): set aside by the user on 2026-11-29, so "one city only" stays a stated
@@ -1428,7 +1438,8 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
   1. Step 6 (done).
   2. The station rebuild for Safdarjung, Palam, Ahmedabad and Chennai (P3-7): done (2026-11-27), with the
      Safdarjung station check rerun and the humidity check.
-  3. Step 8 (the learned key with C3-hop), then longer leads. More cities are set aside (2026-11-29).
+  3. Step 8 (the learned key with C3-hop): done (2026-12-01, no gain). Next, longer leads. More cities are set aside
+     (2026-11-29).
   4. The ECMWF-based trigger: done (A9, 2026-11-29, above).
   5. The blend with ECMWF's forecasts.
   6. At submission: the merge into `main`, the licence check and the code release.
@@ -1538,3 +1549,4 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
 | 2026-11-25 | Station rebuild (P3-7) pre-registered and built from NOAA's ISD reports for Safdarjung, Palam, Ahmedabad and Chennai. Safdarjung matches the public file on 1980–2008; its missing values from 2016 are filled from the next morning's 24-hour maximum (decided after the first results, and labelled so). Ahmedabad and Chennai are correct to 30 April 2013, when their 12-hour readings stop (840 days of 2011–2015, none after); Palam has only hourly readings, from 2002. |
 | 2026-11-27 | The Safdarjung station check rerun on the rebuilt record (post-test, descriptive): the ranking of our models does not change when the station is the truth; ERA5 explains 22% of C3-hop's 2.22 °C cold bias on the station's heatwave days, not 76%; ERA5 is 0.88 °C colder than the station in 2019–2025, after a step in 2011 whose cause is unknown. The humidity check (descriptive, using Safdarjung's 3-hourly readings by a change written before any value was read): ERA5 − station went from +0.01 °C in the 1990s to −0.49 °C in 2002–2011 (change −0.50 °C [−0.83, −0.20]), so the station shows ERA5's humidity jump around 2000–01 too, and a bigger one. Palam's dew point is not usable (a 4.3 °C jump when its reports change type in 2016). |
 | 2026-11-29 | The 2027 season (P3-6) dropped: not enough time. For Anushka's study, on the branch `v2-station-fix` (hers untouched), two proposed amendments. A8 reruns her station analyses on the rebuilt records: her window test has its 12 seasons back, and its decision is unchanged under her Holm rule (p 0.047, adjusted 0.094). A9 runs her warning trigger on ECMWF's WBGT forecasts (2024–2026, descriptive): the same miss rate with fewer false alarms, ahead of C3-hop and persistence at leads 2–5. Checked: the tuned Delhi-only LSTM, the full-input ridge and Chronos-2 with extra inputs have not been run. More cities set aside. Step 7 (pre-registered): a learned retrieval key ranks the truly matching windows at the 72nd–76th percentile (hand-made keys: 52nd–60th). It helps the straight-line testbed even with every input (Tmax −0.014, WBGT −0.005 °C; CIs below 0), so the step 2 argument failed as written. Step 8 tests it with C3-hop. Its quick screen passes for Tmax by the smallest margin (−0.0024 °C against random windows; the CI ends at −0.0001) and fails for WBGT, so only Tmax goes on to training C3-hop with the key. |
+| 2026-12-01 | Step 8 complete. C3-hop trained with the learned key for Tmax (40 networks) does not improve: all days 2.065 → 2.071 °C, +0.006 [−0.017, +0.028]; heatwave days −0.063 with a wide CI ([−0.216, +0.091]). Its random-window control was not needed, and the predicted gain below 0.014 °C held. The learned key finds better windows, but C3-hop already has what they tell it. Next: longer leads. |
