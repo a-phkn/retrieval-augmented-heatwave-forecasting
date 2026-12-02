@@ -768,7 +768,7 @@ PRE-REGISTERED when committed and pushed with the user's OK.**
   - **P20 held: the horizon alone creates no gain.** RAFT helps at none of B1-B3 in either family (at B3 against its
     random control: Tmax +0.002, WBGT +0.000 °C, CIs include 0). Week by week, no key's gain against its random
     control grows from week 1 to week 3 (descriptive).
-  - **P21 held, in Tmax only and narrowly:** B4 beats B3 by -0.031 [-0.060, -0.002], p = 0.037. WBGT: -0.009
+  - **P21 held, in Tmax only and narrowly:** B4 beats B3 by -0.031 [-0.059, -0.002], p = 0.037. WBGT: -0.009
     [-0.027, +0.009].
   - **P22 failed:** Rz helps at B3 in neither family (against B3 alone: Tmax -0.001 [-0.004, +0.002], WBGT -0.001
     [-0.003, +0.002]), nor at B4.
