@@ -57,7 +57,7 @@ attributed to that one change.
 | **Climatology** | "Each day = the long-term (train-years) average for that calendar date." |
 | **Damped persistence** | "Normal for that date + a shrinking fraction of today's departure from normal" (fractions 0.81, 0.64, 0.51, 0.43, 0.37 for days 1–5, fitted on training years). The strongest simple baseline, and the credibility floor. |
 | **φ (phi)** | The shrink fractions of damped persistence, one per lead day; refitted on each fold's training years. |
-| **AnEn** (analogue ensemble) | Average of what happened after the 5 most similar past situations (the same 5 the retrieval model uses). No neural network. |
+| **AnEn** (analogue ensemble) | Average of what happened after the 5 most similar past situations (the same 5 the retrieval model uses). No neural network. The retrieval study's step 5 (RS-5) uses the classic form instead (Delle Monache et al. 2013): average what really happened after the 20 past ECMWF forecasts most like today's. |
 | **AnEn-random** | Same, but with 5 random past situations. A control. |
 
 ## Plan checkpoints
@@ -78,6 +78,13 @@ attributed to that one change.
 | **Rg** | Regional-pattern retrieval: past days matched on the heat (and, for WBGT, humidity) pattern at the 27 upstream points over the last 3 days, not on Delhi alone. Its random control is R0-rand (same pool). Added after G3. |
 | **Rz** | Upper-air retrieval: past days matched on the 500 hPa height map over South Asia (10–45°N, 40–100°E), the weather systems ~5.5 km up. Helped C3-hop on WBGT all days in development (−0.023 °C) but failed G3, and did not replicate on 2019–2021. |
 | **Rh** | Humid-air retrieval: past days matched on humidity and temperature at 12 extra points east and south-west of Delhi. Screened only (S2); no gain. |
+| **RAFT** | Retrieval Augmented Time Series Forecasting (Han et al. 2025, arXiv 2505.04163), one of the two papers the RAG idea came from. It finds past stretches whose *shape* correlates with the input (Pearson, after subtracting the last value), at 3 time scales, and gives a linear model the *changes* that followed them. Re-implemented in `retrieval_study/raft.py`. |
+| **Information ladder** | The retrieval study's main experiment (RS-1, `retrieval_study/`): the same retrieval added to a linear model that knows more and more: B0 only the target's last 14 days, B1 + the season, B2 + all Delhi inputs, B3 + the region. It shows retrieval helps only when it carries something the model doesn't already know. |
+| **Information principle** | Our explanation of when retrieval helps: only when the past examples carry information the model's own inputs lack (the season for B0; the region for a Delhi-only model; the upper air for C3-hop). Supported in both families (RS-1, 2026-11-11). |
+| **Oracle analogues** | The 5 past windows whose next 5 days really matched the query's, found by peeking at the truth. They show whether the right examples exist in the pool (they do) and whether a key can find them (ours can't: they rank near chance). |
+| **Key–value correlation** | Does a more similar past (key) come with a more similar future (value)? RAFT reports 0.60 on its benchmark; on Delhi's daily data it is 0.02–0.08. |
+| **Positive control** | A test run where a method *should* work, to show that a null result elsewhere is not a bug. RS-1e runs RAFT on hourly temperature with short windows, the kind of setting where its published gains come from. |
+| **Shuffled-year control** | The check that a new input helps through its information, not just by adding input channels. The same model is trained with each year's input values taken from the same calendar dates of another training year, so the season and each 14-day sequence stay realistic but the link to the right day is broken. The real input must beat it. Used for the 500 hPa input (RS-4): the shuffled model is no better than C3-hop, and the real input beats it in both families. |
 | **S2 (heatwave-information screen)** | Screen of four ways to bring new information to WBGT heatwave days: humid-air points as input, Rh retrieval, matching past heatwave starts, the upper-air pattern as input. None passed. |
 | **Analog error correction (AnEn-corr)** | Correcting a forecast by the average error the model made on the 20 most similar past forecasts. Made heatwave days much worse (regression to the mean). |
 | **Regression to the mean** | Extreme values tend to be followed, or matched, by less extreme ones. Here: past situations that looked like today usually turned out milder than a real heatwave, so averaging them pulls heatwave forecasts towards "typical warm". |
@@ -192,13 +199,17 @@ attributed to that one change.
 
 ## Remote sensing and Phase 6
 
+The remote-sensing terms (NDVI / NDBI, LST, HVI, GEE, UHI) come from the original plan (Execution Plan v4). They were
+cut on 2026-10-04, when the team adopted Plan v5 (`docs/PLAN_REVIEW_v5.md`), and none of them was built. The main
+reason: our data, ERA5, has no urban physics, so it cannot show an urban heat island.
+
 | Term | Meaning |
 |---|---|
-| **NDVI / NDBI** | Satellite vegetation index / built-up-area index (from Landsat). |
-| **LST** | Land surface temperature (from MODIS satellites). |
-| **HVI** | Heat-vulnerability index combining the above (optional ward map for advisories). |
-| **GEE** | Google Earth Engine, the platform for those satellite data. |
-| **UHI** | Urban heat island. |
+| **NDVI / NDBI** | Satellite vegetation index / built-up-area index (from Landsat). *Cut; never built.* |
+| **LST** | Land surface temperature (from MODIS satellites). *Cut; never built.* |
+| **HVI** | Heat-vulnerability index combining the above, for an optional ward map in the advisory. *Plan v5 kept it only as an optional stretch goal; never built.* |
+| **GEE** | Google Earth Engine, the platform for those satellite data. *Not used.* |
+| **UHI** | Urban heat island. *Cut:* Plan v4's heat-island part ("Phase 4B") was dropped because ERA5 cannot show it. |
 | **IMD / NDMA / HAP** | India Meteorological Department / National Disaster Management Authority / Heat Action Plan. |
 | **DERC / DISCOM / BEE** | Delhi Electricity Regulatory Commission / electricity distribution company / Bureau of Energy Efficiency. |
 | **Rule engine / verifier** | Phase 6 safety layers (`advisory/rules.py`, `advisory/verifier.py`): the rule engine sets each day's alert colour from the forecast by fixed rules (never the LLM); the verifier rejects any advisory whose colours, actions, quotes, numbers or labels don't match the rule engine and the action library. |

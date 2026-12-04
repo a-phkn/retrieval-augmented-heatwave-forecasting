@@ -1,0 +1,400 @@
+% When Does Retrieval Help a Weather Forecast? A Pre-Registered Study of Heatwave Forecasting for Delhi
+% IEEE conference format (IEEEtran). Converted from the Claude Docs draft (rev 76) on 4 December 2026.
+% Compile with pdfLaTeX (Overleaf's default). Figures are in figures/.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{url}
+
+\begin{document}
+
+\title{When Does Retrieval Help a Weather Forecast? A Pre-Registered Study of Heatwave Forecasting for Delhi}
+
+% TODO: the author list and order are still a team decision. The affiliation is copied from the TaskVerifier
+% paper; change it if it does not apply to everyone.
+\author{\IEEEauthorblockN{Author One, Author Two, Author Three and Author Four}
+\IEEEauthorblockA{Department of Computer Science and Engineering\\
+RV College of Engineering, Bengaluru, India}}
+
+\maketitle
+
+\begin{abstract}
+Retrieval augmentation, which gives a model similar past cases, is spreading from language models to time-series and weather forecasting, but it is unclear when it helps. We tested it in a pre-registered study of daily maximum temperature and wet-bulb globe temperature (WBGT) in Delhi, one to five days ahead. On a locked test (2019--2026), regional analogue retrieval lowered the WBGT error of a Delhi-only LSTM by 0.042~\textdegree{}C (Holm-adjusted $p$ = 0.066) but did nothing for a graph network that reads the same region ($-$0.003~\textdegree{}C). On the development years, a ridge testbed with controlled information showed why: analogues helped only a model that did not know the season, a similar past was not followed by a similar future (key--value correlation 0.02--0.08), and averaging analogues pulled heatwave forecasts towards ordinary days. Keys carrying new information (the 500 hPa pattern) helped a little, but the same information given directly helped several times more. A learned retriever found better analogues but added nothing to the network; a prediction written in advance held two to three weeks ahead. Retrieval helps only when the retrieved examples carry information the model lacks; a cheap check can screen for this before a network is built.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Analogue forecasting, graph neural networks, heatwaves, pre-registration, retrieval augmentation, time-series forecasting, wet-bulb globe temperature
+\end{IEEEkeywords}
+
+\section{Introduction}\label{sec:intro}
+
+Heatwaves are a recognised disaster in India, and cities such as Delhi run heat action plans that turn forecasts into graded alerts and public advice~\cite{ndma2019,dhap2025}. Delhi's heat alerts are set at maximum temperatures of 40~\textdegree{}C and 45~\textdegree{}C. Temperature alone understates the danger of humid heat, which the wet-bulb globe temperature (WBGT) captures by combining temperature, humidity, wind and sunshine, and which sets the reference limits for work in heat~\cite{iso7243}. Forecasts of both, one to five days ahead, are what these plans act on.
+
+Machine-learning forecasters increasingly add retrieval: they look up past cases similar to the present and give the model what followed them. In language models, retrieving relevant passages improves answers~\cite{lewis2020}. In time-series forecasting, RAFT retrieves the past windows of a series whose shape matches the input and adds the changes that followed~\cite{han2025}, and Deznabi, Kumar and Fiterau~\cite{deznabi2025} retrieve data from spatially correlated locations to forecast a site with no history of its own. In weather forecasting the idea is old. Analogue forecasting predicts by finding a similar past state of the atmosphere~\cite{lorenz1969,vandendool1989}, and analogue ensembles built from past numerical forecasts are used to correct them~\cite{dellemonache2013}.
+
+When retrieval helps is less clear. Most reported gains come from benchmark datasets. Uhse~\cite{uhse2026} argues from such data that retrieval helps most where the model's lookback window says least about the future, but to our knowledge the principle has not been tested in a real forecasting problem with a held-out test. The question matters in practice: retrieval adds an index, a search and extra training, and a forecaster that adds it where it cannot help pays these costs for nothing. Our own retrieval-augmented networks for Delhi did not beat the same networks without retrieval, although the papers we had built on reported gains. This study asks why.
+
+We answer the question for Delhi's daily maximum temperature (Tmax) and daily maximum WBGT, one to five days ahead. Delhi is a demanding test: its heat follows a strong seasonal cycle and is shaped by the large-scale circulation~\cite{ratnam2016}, so whether retrieval can add anything depends on what the model is already given. We wrote the study down in advance~\cite{nosek2018}. Every step's design and predictions were committed and pushed to the project's repository before it ran, and a test period, 2019 to 2026, stayed locked until four hypotheses had been frozen. Our forecaster, C3-hop, is a small graph network that reads Delhi and 27 points upwind. Around it we built a straight-line testbed whose information we control, ran RAFT in the setting of its own benchmarks as a positive control, measured whether similar inputs are followed by similar futures, tried keys that carry information the inputs lack, trained a retriever for the task, and tested a prediction two to three weeks ahead.
+
+Of the 24 predictions we wrote before their runs, 18 held (Table~\ref{tab:predictions}). Retrieval helped only when the retrieved examples carried information that the model's inputs lacked, and even then giving the model that information directly worked better. The results explain both the published gains and our own null result, and they give a cheap check of whether retrieval can help before a network is built.
+
+\begin{table*}[!t]
+\centering
+\caption{The pre-registered predictions}
+\label{tab:predictions}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}llXX@{}}
+\toprule
+\# & Step & Prediction, written before the run & Outcome \\
+\midrule
+P1 & 1 & RAFT does not help the ridge once it has Delhi's inputs (B2, B3) & Held: no gain at any level, B0 included (changes under 0.003~\textdegree{}C) \\
+P2 & 1 & The information principle: R0 helps B0, and its gain shrinks with each level and is gone by B2 and B3 & Held in both families \\
+P3 & 1 & Every retrieval on B2 and B3 changes the error by less than 0.01~\textdegree{}C & Held (changes under 0.002~\textdegree{}C) \\
+P4 & 1c & RAFT's add-on gives the networks no gain & Failed as written (WBGT LSTM $-$0.041~\textdegree{}C), but random windows did the same: a bias shift, not retrieval \\
+P5 & 1d & The key--value correlation is well below RAFT's 0.60 & Held (0.02--0.08) \\
+P6 & 1d & The best-matching windows rank below the 90th percentile & Held (51st--60th) \\
+P7 & 1d & On heatwave days the analogues run more than 1~\textdegree{}C cold & Held (Tmax 1.6--3.6~\textdegree{}C by lead) \\
+P8 & 1e & RAFT helps a 12-hour hourly window and beats its random control & Held ($-$7\%) \\
+P9 & 1e & RAFT's hourly gain is at least twice as large with a 12-hour window as with a 96-hour one & Held \\
+P10 & 2 & Rz adds a little for WBGT and nothing for Tmax; the direct version adds at least as much & Held \\
+P11 & 2 & LW (the season so far) adds nothing & Held \\
+P12 & 2 & Retrieval-based ranges (KR) cover heatwave days better & Failed: worse (Tmax 70\% vs 79\%, WBGT 15\% vs 41\%) \\
+P13 & 6 & The upper-air gain stays below 0 on 2019--2021, in both families & Held (WBGT $-$0.089, Tmax $-$0.083~\textdegree{}C) \\
+P14 & 6 & That gain is smaller than in development & Failed, in the model's favour: it did not shrink \\
+P15 & 7 & The learned key finds windows whose futures match & Held (72nd--76th percentile) \\
+P16 & 7 & The learned key adds nothing to the ridge given every input (deciding) & Failed: Tmax $-$0.014, WBGT $-$0.005~\textdegree{}C \\
+P17 & 7 & The learned key helps the ridge without the season (B0) & Held (Tmax $-$0.298, WBGT $-$0.320~\textdegree{}C) \\
+P18 & 8 & The learned key's screen on C3-hop fails in both families & Failed: Tmax passed narrowly ($p$ = 0.043) \\
+P19 & 8 & Any gain inside C3-hop is below 0.014~\textdegree{}C & Held (+0.006~\textdegree{}C: no gain) \\
+P20 & 9 & A longer horizon creates no gain (RAFT, B1 to B3) & Held \\
+P21 & 9 & The slow information helps when given directly (B4 against B3) & Held, Tmax only ($-$0.031~\textdegree{}C [$-$0.059, $-$0.002]) \\
+P22 & 9 & Rz helps where the information is missing (B3) & Failed ($-$0.001~\textdegree{}C) \\
+P23 & 9 & Retrieval is no better than giving the pattern directly & Held (direct better, WBGT by 0.051~\textdegree{}C) \\
+P24 & 9 & Little is predictable at week 3 & Held (best 1.9\% and 5.1\% below climatology) \\
+\bottomrule
+\end{tabularx}
+\par\medskip
+\parbox{\textwidth}{\footnotesize The 24 predictions written before their runs, and their outcomes; 18 held. Steps 1c to 1e are parts of step 1 (Section~\ref{sec:methods}).}
+\end{table*}
+
+The rest of the paper is organised as follows. Section~\ref{sec:methods} describes the data, the models, the retrieval keys and the statistics; Section~\ref{sec:results} gives the results; Section~\ref{sec:discussion} discusses them, including how our forecasts compare with ECMWF's; and Section~\ref{sec:conclusion} concludes.
+
+\section{Data and Methods}\label{sec:methods}
+
+\subsection{Data, targets and heatwave labels}
+
+We forecast Delhi's daily maximum temperature (Tmax) and daily maximum wet-bulb globe temperature (WBGT) one to five days ahead. Both come from ERA5 reanalysis~\cite{hersbach2020}, taken hourly from 1980 through Open-Meteo~\cite{zippenfenig2023} for the nine 0.25\textdegree{} cells around Delhi (28.25--28.75\textdegree{} N, 77.0--77.5\textdegree{} E). Tmax is each cell's highest hourly 2 m temperature over the Indian Standard Time day, averaged over the nine cells. WBGT is computed hourly with the Liljegren method~\cite{liljegren2008} from temperature, humidity, pressure, wind and direct and diffuse radiation, then taken as each cell's daily maximum and averaged the same way.
+
+The models read the last 14 days of Delhi's daily weather: maximum, minimum and mean temperature, mean relative humidity, wind speed and surface pressure, the daily total of solar radiation, the day of year (as a sine and a cosine) and the years since 1980, plus the target's day-of-year normal, its spread and its anomaly, and for WBGT its own value. That makes 13 channels for Tmax and 14 for WBGT. The upstream models also read the same 14 days at 27 points on a 2\textdegree{} grid over north-west India and Pakistan (24--32\textdegree{} N, 68--78\textdegree{} E), with 12 variables per point. The 500 hPa geopotential comes from the ERA5 copy in WeatherBench 2~\cite{rasp2024}: 2.8125\textdegree{}, 12 UTC, over 10--45\textdegree{} N and 40--100\textdegree{} E, ending in 2021.
+
+A Tmax heatwave day falls between 15 March and 31 July and has Tmax of at least 40~\textdegree{}C and 3~\textdegree{}C above its day-of-year normal, or at least 45~\textdegree{}C. This relaxes the India Meteorological Department's criterion, which uses a 4.5~\textdegree{}C departure~\cite{imd}. A WBGT hot day falls between 15 March and 30 September and reaches the 95th percentile of the fold's training-season days (about 36.2~\textdegree{}C). Hot days at most two days apart join an episode of at least two days, and heatwave days, the stratum reported throughout, are hot days inside an episode. Normals, thresholds and normalisation are computed per fold from that fold's training years only.
+
+\subsection{Folds, the locked test and the pre-registration log}
+
+We developed every model on four rolling-origin folds. Their validation blocks are 2007--2009, 2010--2012, 2013--2015 and 2016--2018, and each fold trains on all earlier years from 1980. A forecast window belongs to the block that contains its first forecast day and is dropped if its five forecast days would leave the block; its inputs may reach back into earlier years. Normals, anomalies, labels and input scaling are recomputed in each fold from its training years. Networks stop early on the last two training years of their fold and never train on them. The four blocks hold 4,367 validation windows per family.
+
+The test years were never read during development: the data loader drops 2019 onwards before anything else is computed. On 19 October 2026, before any test forecast was made, we froze the confirmatory protocol as a tagged git commit. It fixes the models, four hypotheses (H1--H4) with a Holm correction, the primary score, the statistical test and the scoring code. From then on the code refuses to read 2019 onwards unless the checked-out commit contains the tag and the code for training, models, the data pipeline, retrieval, evaluation and configuration is unchanged since it. The test fold trains on 1980--2016, stops early on 2017--2018 and takes its normals, labels and scaling from 1980--2018. We scored it once, on every window whose forecast days fall between 1 January 2019 and 6 September 2026. The truth is ERA5; its last three months or so were still preliminary (ERA5T) when downloaded.
+
+H1 and H2 compare C3-hop with the Delhi-only LSTM on WBGT, on all days and on heatwave days. H3 compares it with the hot-day-weighted ridge on WBGT heatwave days. H4 tests the one retrieval effect found in development: Rg added to the LSTM, WBGT, all days. Tmax is reported without a hypothesis. The protocol discloses that C3-hop was chosen after the development results were known. Two early sanity scripts had displayed a few test-period temperatures in September 2026, but no test forecast or score was seen before the freeze, and no design choice used those values.
+
+The retrieval study came after the locked test and used only the development folds. Their validation blocks had already chosen the project's models, so the study's results are evidence about mechanisms, not confirmation. Each step was written as a dated entry in a decision log, with its arms, comparisons, decision rules and numbered predictions, and was committed and pushed to GitHub before anything in it ran; the push time is the timestamp. Frozen entries were never edited. Later changes and clarifications were added as dated lines that say whether they were written before or after the results they affect, and results were added as dated result lines. Everything computed is reported. Step 3 of the nine was not run: its end-to-end test, C3-hop with Rz, had already been trained in development under its own pre-registered rule, and that result stands in for it. The steps made 24 predictions, of which 18 held. Two analyses looked at the test years after the test, the upper-air input on 2019--2021 and the foundation models; both are labelled post-test and descriptive.
+
+\subsection{C3-hop and the baselines}
+
+C3-hop is a graph recurrent network on 28 nodes: Delhi and the 27 upstream points. Points less than 370 km apart, the adjacent points of the grid, are neighbours. Each node embeds its daily inputs and updates a GRU state once per day. Each day a node also receives the previous day's states of every node within four hops, averaged ring by ring by exact graph distance, with a learned weight per ring. This is shortest-path message passing~\cite{abboud2022} inside a graph recurrence of the DCRNN kind~\cite{li2018}. With rings, a point four hops away reaches Delhi within a day; in our earlier graph model messages moved one hop per day, so no upstream point's last input day reached the forecast. After the 14th day the rings carry the last states into Delhi once more, and a small head maps Delhi's state and this ring summary to the five forecast days. The Tmax model has a state size of 64 (about 76,000 parameters) and predicts the target itself; the WBGT model has a state size of 32 (about 21,000 parameters) and predicts the anomaly from the normal.
+
+The Delhi-only LSTM, the control in H1, H2 and H4, has two layers of 64 units with dropout 0.2 and reads only Delhi's inputs (about 56,000 parameters). All networks share one recipe: squared error on standardised targets with hot days weighted five times (weight 1 + 4 $\times$ hot), Adam with a learning rate of 0.001, batches of 64, at most 100 epochs, and early stopping with a patience of 10 on the weighted loss of the stop years. Each model is trained with 10 seeds. Two choices were made after development results and are disclosed: the hot weight of 5, where a sweep rule had picked 1, and the choice of C3-hop where the development tie-break rule pointed to a simpler model.
+
+A network with retrieval (Rg, Rz or R0) receives K = 5 analogues per window. A one-layer LSTM encodes each analogue's 14 Delhi input days into a key, the network's readout forms the query, and each value combines the key with the analogue's own next five days. The attention-weighted value is appended to the readout before the head; in C3-hop the graph never sees the analogues.
+
+The ridge baselines forecast each lead from Delhi's last standardised Tmax anomaly and the 27 points' standardised Tmax anomalies on the last three input days. Their strength is chosen from \{0.1, 1, 10, 100, 1000\} on the last two training years, after which they are refitted on all training years. ridge\_hw5, the comparison of H3, is fitted with the networks' weights (1 + 4 $\times$ hot). It sees fewer inputs than C3-hop, and most of C3-hop's heatwave-day advantage over it is a smaller cold bias. We also report climatology (the day-of-year normal), persistence (the last input day's value) and damped persistence, which shrinks the last day's standardised anomaly towards the normal with one least-squares factor per lead.
+
+\subsection{The retrieval keys}
+
+Every key searches the fold's training windows, so no validation or test window can be retrieved. The keys describe a window in different ways:
+
+\begin{itemize}
+\item \textbf{R0}, the analogue key of our networks: the cosine similarity of 17 features of Delhi's 14 input days, standardised on the training windows. They are the mean, last value, slope, spread and peak of the standardised Tmax anomaly; the days above 1 and 1.5 standard deviations; the mean and slope of Tmax, humidity and pressure; mean wind and radiation; and the season at the window's end.
+\item \textbf{Rg}: the cosine similarity of the standardised daily Tmax anomalies at the 27 upstream points and Delhi over the last three input days. For WBGT the points' daily mean dew point and Delhi's relative humidity are added.
+\item \textbf{Rz}: the pattern correlation of the 500 hPa geopotential anomaly fields of the last three input days (10--45\textdegree{} N, 40--100\textdegree{} E, weighted by the square root of the cosine of latitude), compared on their first 20 principal components, fitted on the fold's training windows.
+\item \textbf{RAFT}, as published~\cite{han2025}: the Pearson correlation of the target's 14 input days, each window minus its last value. A window's value is the following days minus that last value, so RAFT retrieves changes, not levels. The top m windows are weighted by softmax($\rho$/0.1). Keys and values are also averaged over blocks of 2 and 4 days and retrieved separately at each period, and m is chosen from \{1, 5, 10, 20\} on the stop years.
+\item \textbf{LW}: the RMS distance between the last 60 days of standardised anomaly. Its value is the mean standardised anomaly of the next five days after the 10 nearest windows.
+\item \textbf{RL}, the learned key: an encoder maps a window's B3 inputs (next section) through 64 ReLU units to 16 numbers of unit length, and similarity is their dot product. It is trained with InfoNCE and in-batch negatives (batches of 256, temperature 0.1; Adam, learning rate 0.001; at most 50 epochs, with early stopping on its own last two training years and a patience of 5). Each window is paired with one of its five oracle analogues, the eligible windows whose actual next five days of change were closest by RMSE. So that no window is retrieved by an encoder trained on it, the training years are split into three groups by year (year mod 3), and every window is retrieved with the encoder trained on the other two. The value is the softmax-weighted (temperature 0.1) mean of the five-day changes of the m most similar windows, with m from \{1, 5, 10, 20\}.
+\item \textbf{The HRES analogue ensemble}~\cite{dellemonache2013} (Tmax, 2016--2018): for each lead, the 20 past forecasts of the same lead, from the other two years and within 45 days of the same day of year, that are closest to the current forecast of ECMWF's HRES (WeatherBench 2~\cite{rasp2024}, 1.5\textdegree{}; the four 6-hourly 2 m temperatures of the target day over the Delhi box). Its forecast is the mean ERA5 Tmax that followed them.
+\end{itemize}
+
+R0, Rg and Rz follow our networks' eligibility rules. A candidate's input days and five-day outcome must end before the query's input days begin (at least 19 days earlier); it must not come from the query's own heat episode; and the K = 5 analogues include at most two per episode, at least 10 days apart. RAFT, LW and RL exclude only windows that overlap the query's, as RAFT does. Every key has a control that draws as many eligible windows at random, with equal weights (seeds 0--9 on the ridge).
+
+To compare retrieval with the same information given directly, we added a key's own numbers as inputs. On the ridge these were Rz's 20 principal components, and for LW the mean standardised anomaly in three blocks of about 15 days covering the 46 days before the input window. In C3-hop they were the first 10 principal components of each input day's 500 hPa anomaly field, as extra Delhi channels (PCA and scaling on the fold's training days). The control for this input gives each year the fields of another year on the same dates, which keeps the season and breaks the link to the day.
+
+\subsection{The straight-line testbed and its information levels}
+
+The testbed is a ridge regression whose inputs we control. It predicts the next five days minus the last input value, with standardised columns and an unpenalised intercept. Its strength is chosen from \{0.1, 1, 10, 100, 1000\} by RMSE on the fold's last two training years, after fitting on the earlier ones; RAFT's and RL's m are chosen jointly with it. The ridge is then refitted on all training windows and scored on the validation block. The information levels are cumulative:
+
+\begin{itemize}
+\item \textbf{B0}: the target's 14 input days, each minus the last day's value (RAFT's own normalised input), which carries neither the level nor the season;
+\item \textbf{B1}: B0 plus the sine and cosine of the day of year, and the target's normal on each forecast day minus the last value;
+\item \textbf{B2}: B1 plus every Delhi input channel on all 14 days;
+\item \textbf{B3}: B2 plus the regional readings that Rg matches on.
+\end{itemize}
+
+A retrieval enters as extra columns: for R0, the mean of its analogues' next five days minus the query's last value; for Rz and LW, their analogues' mean standardised anomaly over the next five days; for RAFT and RL, their weighted changes.
+
+The add-on mode, used for RAFT's correction of a network's forecasts and for our screens of new keys on C3-hop, fits a ridge from a key's values to a network's error, the truth minus its 10-seed mean forecast. The ridge is fitted on the networks' forecasts for the stop years, which they never trained on, with its strength chosen by leaving out one year at a time, and its correction is added to the validation forecasts. In the second stage of the learned-key test, C3-hop was retrained with RL's five values as extra Delhi input channels (10 seeds in each of the four folds, 40 networks).
+
+For two to three weeks ahead (step 9), the targets are the weekly means of days 1--7, 8--14 and 15--21. Windows are kept only if all 21 days stay in their block and the 60 days before them are available. B4 adds to B3 the first 10 principal components of the 500 hPa anomaly field on each of the last three input days and the standardised anomaly of the last 60 days. Rz's and LW's values are their analogues' weekly standardised anomalies, and every key uses only the overlap rule (35 days; 81 for LW). The baselines are climatology; damped persistence, the mean anomaly of the last seven input days times one least-squares factor per week; and a ridge on B1's inputs and the 500 hPa components, our version of a circulation-based baseline after Ratnam et al.~\cite{ratnam2016}. A key helps when it beats both the base alone and its random control on weeks 2 and 3 pooled.
+
+\subsection{Statistics}
+
+We compare two models by their difference in RMSE over all forecast days and leads (child minus parent, so a negative difference favours the child). A model trained with several seeds is scored by the mean of its per-seed RMSEs. The errors are not independent: consecutive windows share four of their five target days, and hot days come in episodes. We therefore group them into clusters of year $\times$ season on the target date (1 January--14 March, 15 March--31 July, 1 August--31 December), so that a hot-season episode never spans two clusters. The standard error of the difference comes from a delete-one-cluster jackknife, with each model's seed-to-seed variance added, and intervals and p-values use Student's t with G $-$ 1 degrees of freedom for G clusters~\cite{mackinnon2023}. On simulated overlapping windows with hot-season episodes, this test rejected a true null in 3.5--6.4\% of cases at the 5\% level, where a percentile cluster bootstrap did so in 13\% at nine clusters. We report no interval below five clusters, and we flag results from fewer than ten as fragile and read them as descriptive.
+
+The development blocks give 36 clusters on all days and 11 (Tmax) or 14 (WBGT) on heatwave days; the test gives 24 on all days and 8 (Tmax) or 10 (WBGT) on heatwave days. Only H1--H4 are confirmatory, with Holm's correction for four tests at a family-wise level of 0.05~\cite{holm1979}. Before the test, the protocol estimated that H2 could detect only an effect of about 0.45~\textdegree{}C, larger than its development effect, so a null H2 means that the effect could not be detected. Everything else is exploratory and uncorrected. In the retrieval study a key helps when the 95\% interval of its difference lies below zero, against the base model and, where the entry requires it, against its random control. The key--value diagnostics use 200 random candidates per validation query: the Spearman correlation between how alike the keys are and how alike the next five days' changes are, and the median percentile rank of the five oracle analogues under the key.
+
+\subsection{The station check}
+
+ERA5 is our truth, so we checked it against Delhi's Safdarjung observatory. A check that was not pre-registered found the station's maximum temperatures in GHCN-Daily~\cite{menne2012} misdated from about 2011: in 2019--2025 they matched ERA5's maximum of the day before (standard deviation of the difference 1.02~\textdegree{}C) far better than that of the same day (1.74~\textdegree{}C). We therefore rebuilt the record from NOAA's Integrated Surface Database~\cite{smith2011} (station 421820-99999). Each day's maximum is the maximum-thermometer group in the 12 UTC report (17:30 IST), the reading behind IMD's and GHCN's values. Values whose quality codes mark them suspect or erroneous are dropped, and the day is the IST calendar day, as for ERA5. On 1980--2008, when the GHCN file is dated correctly, the rebuilt values equal GHCN's: the mean absolute difference is 0.00~\textdegree{}C on the same day against 1.45~\textdegree{}C one day off, and 99.9\% of 9,971 days agree within 0.5~\textdegree{}C. From 2016 the 12 UTC group is mostly missing, so 3,192 days take the 24-hour maximum in the next morning's 03 UTC report, whose 24 hours include the same afternoon; on the 940 days with both values the two differ by 0.02~\textdegree{}C on average. This fill was decided after the first validation results and is disclosed as a post-hoc deviation. Palam, the airport station, serves as a descriptive second station through its hourly maxima (2002--2025).
+
+We scored the test forecasts against the station from 1 January 2019 to 22 August 2025 (21 clusters), with the same paired test. This check is post-test and descriptive. ERA5 runs colder than the station by 0.50~\textdegree{}C on all days of 1980--2018 and by 0.88~\textdegree{}C in 2019--2025, after a step in 2011 whose cause these data cannot show. None of 27 comparisons, of our models and of the global forecasts, clearly changed order at either station. Against Safdarjung, C3-hop still beat the Delhi-only LSTM ($-$0.121~\textdegree{}C [$-$0.215, $-$0.026]; against ERA5 on the same days, $-$0.136~\textdegree{}C), but its all-day lead over ridge\_hw5 shrank from $-$0.128~\textdegree{}C to $-$0.025~\textdegree{}C [$-$0.097, +0.047]; against Palam it led both. On station heatwave days C3-hop was 2.22~\textdegree{}C too cold, and 0.49~\textdegree{}C of that, about a fifth, is ERA5's own difference from the station.
+
+% Sources: followup/results/station_rebuild.md; followup/results/station_check_isd.md (both on the phase3-extras branch until the merge).
+
+\subsection{ECMWF forecasts and the blend}
+
+For the comparison in Section~\ref{sec:operational}, we took ECMWF's IFS forecasts (0.25\textdegree{}) and its data-driven AIFS Single~\cite{lang2024} from Open-Meteo's archive of earlier runs~\cite{zippenfenig2023}, at the nine ERA5 cell centres. For lead L, each hourly value of the target day is the one predicted L $\times$ 24 hours before its valid time, so every value comes from a run started no later than 12 UTC on the last input day, before C3-hop's inputs end. Daily Tmax and WBGT are computed from the hourly values as for ERA5, then averaged over the nine cells. The hourly values are Open-Meteo's interpolation of coarser output steps (3-hourly for IFS at these leads, 6-hourly for AIFS Single), which can miss the afternoon peak; for IFS, Open-Meteo also estimates the diffuse part of the sunlight that WBGT needs. ERA5 is made with the IFS model, so scoring against ERA5 may favour IFS. The blend removes from each forecast its mean error at the same lead over the target days in the 60 days before the forecast is made, and does the same for C3-hop's 10-seed mean; it then combines the two as (1 $-$ w) $\times$ global + w $\times$ C3-hop, with w fitted by least squares over the same 60 days and clipped to [0, 1] (with fewer than 20 days in the window, there is no correction and w = 0). These comparisons were run after the test, on test days (IFS from early 2024, AIFS Single from February 2025, both to September 2026), so they are descriptive.
+
+\section{Results}\label{sec:results}
+
+\subsection{The testbed and the locked test}
+
+C3-hop, a small graph network that reads Delhi and 27 upwind points, was our best forecaster on the locked test, and retrieval added nothing to it. We developed every model on 2007--2018, froze four hypotheses and the statistics in git, and scored the test years (1 January 2019 to 6 September 2026) once.
+
+On WBGT, C3-hop's error was 2.258~\textdegree{}C on all days and 3.023~\textdegree{}C on heatwave days (Table~\ref{tab:test}). It beat the Delhi-only LSTM on all days (H1: $-$0.127~\textdegree{}C [$-$0.180, $-$0.075]) and the hot-day-weighted ridge on heatwave days (H3: $-$0.718~\textdegree{}C [$-$0.895, $-$0.540]). Its heatwave-day gain over the LSTM was not significant (H2: $-$0.081~\textdegree{}C [$-$0.261, +0.100]). For Tmax, reported without a hypothesis, its error was 2.234 and 2.307~\textdegree{}C.
+
+\begin{table*}[!t]
+\centering
+\caption{The locked test}
+\label{tab:test}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+Model & WBGT, all days & WBGT, heatwave days & Tmax, all days & Tmax, heatwave days \\
+\midrule
+C3-hop (ours) & 2.258 & 3.023 & 2.234 & 2.307 \\
+C3-hop + Rg & 2.255 & 3.101 & 2.230 & 2.426 \\
+Delhi-only LSTM & 2.386 & 3.103 & 2.361 & 2.548 \\
+LSTM + Rg & 2.344 & 3.279 & 2.337 & 2.647 \\
+Ridge & 2.293 & 4.151 & 2.276 & 2.889 \\
+Ridge, hot days weighted & 2.299 & 3.740 & 2.317 & 2.528 \\
+Chronos-2, zero-shot & 2.387 & 3.822 & 2.409 & 3.101 \\
+TimesFM 3.0, zero-shot & 2.396 & 3.828 & 2.411 & 3.053 \\
+Persistence & 3.043 & 3.775 & 2.772 & 2.555 \\
+Climatology & 2.568 & 4.749 & 2.868 & 4.447 \\
+\bottomrule
+\end{tabular}
+\par\medskip
+\begin{tabularx}{\textwidth}{@{}lXlllll@{}}
+\toprule
+Hypothesis & Comparison (WBGT) & Days & $\Delta$RMSE (\textdegree{}C) [95\% CI] & p & Holm p & Supported \\
+\midrule
+H1 & C3-hop vs the Delhi-only LSTM & all days & $-$0.127 [$-$0.180, $-$0.075] & \textless{} 0.001 & \textless{} 0.001 & yes \\
+H2 & C3-hop vs the Delhi-only LSTM & heatwave days & $-$0.081 [$-$0.261, +0.100] & 0.337 & 0.337 & no \\
+H3 & C3-hop vs the hot-day-weighted ridge & heatwave days & $-$0.718 [$-$0.895, $-$0.540] & \textless{} 0.001 & \textless{} 0.001 & yes \\
+H4 & LSTM + Rg vs the Delhi-only LSTM & all days & $-$0.042 [$-$0.080, $-$0.004] & 0.033 & 0.066 & no \\
+\bottomrule
+\end{tabularx}
+\par\medskip
+\parbox{\textwidth}{\footnotesize RMSE (\textdegree{}C) on 1 January 2019 to 6 September 2026 (24 year--season clusters on all days; 10 on WBGT and 8 on Tmax heatwave days). Networks are scored by the mean of their per-seed RMSEs (10 seeds). The two foundation models were run zero-shot after the test, on the same windows. Bottom: the four pre-registered hypotheses, with Holm's correction across them.}
+\end{table*}
+
+The fourth hypothesis tested retrieval. Regional retrieval (Rg), which matches past windows on the last three days at the 27 upwind points and Delhi, lowered the LSTM's WBGT error by 0.042~\textdegree{}C [$-$0.080, $-$0.004]. That did not pass the Holm-corrected test (H4: $p$ = 0.033, Holm $p$ = 0.066). Added to C3-hop, which already reads those points, Rg changed nothing: $-$0.003~\textdegree{}C [$-$0.023, +0.016] for WBGT and $-$0.004~\textdegree{}C [$-$0.037, +0.030] for Tmax. Retrieval helped the model that could not see the region and not the one that could; the rest of the paper asks why.
+
+For context, after the test we ran two pretrained time-series foundation models zero-shot. C3-hop beat Chronos-2~\cite{ansari2025} and TimesFM 3.0~\cite{das2024} by about 0.8~\textdegree{}C on heatwave days (WBGT: $-$0.799~\textdegree{}C [$-$1.099, $-$0.499] and $-$0.806~\textdegree{}C [$-$1.169, $-$0.442]; Tmax: $-$0.795 and $-$0.747~\textdegree{}C). Climatology's heatwave-day error was 4.749~\textdegree{}C (WBGT) and 4.447~\textdegree{}C (Tmax). Operational forecasts from ECMWF are more accurate than C3-hop; Section~\ref{sec:operational} returns to them.
+
+% Sources: evaluation_test/test_results.md; evaluation_post_test/foundation_baselines.md.
+
+\subsection{Retrieval helps only a model that lacks the information}
+
+On a straight-line testbed with four levels of information, retrieval helped only the level that did not know the season, and RAFT helped at no level. On hourly data, the setting of its own benchmarks, RAFT cut the error by 7\%.
+
+To find out why, we built a ridge testbed in which we control what the model knows (Fig.~\ref{fig:design}; Section~\ref{sec:methods}). Base B0 sees only the target's last 14 days; B1 adds the season; B2 adds all of Delhi's input channels; B3 adds the regional readings that Rg matches on. At each level we added two retrievals: RAFT as published~\cite{han2025}, and R0, the analogue retrieval of our networks. Each has a control that retrieves random past windows instead.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_study_design.pdf}
+\caption{Study design. (a) The years, not to scale. Models were developed on four rolling-origin folds whose validation blocks run from 2007 to 2018; each fold trains on all earlier years from 1980. The test period, 1 January 2019 to 6 September 2026, stayed locked until the protocol was frozen on 19 October 2026, and was scored once. The retrieval study used only the development years, and each of its steps was pre-registered before it ran. (b) The ridge testbed's information levels; each level adds to the one below, and B4 is used only two to three weeks ahead. (c) The retrieval keys, what each one matches on, and where it was tested. Every key has a control that retrieves as many random past windows, and the information that Rz and LW match on was also given directly as inputs.}
+\label{fig:design}
+\end{figure*}
+
+R0 helped B0 strongly: Tmax $-$0.148~\textdegree{}C [$-$0.170, $-$0.126] and WBGT $-$0.143~\textdegree{}C [$-$0.166, $-$0.120], beating its random control by 0.134 and 0.133~\textdegree{}C. Its analogues carry the time of year and the temperature level that B0 lacks. Once the model knew the season (B1), the gain almost vanished (Tmax +0.003~\textdegree{}C [$-$0.002, +0.009]; WBGT $-$0.009~\textdegree{}C [$-$0.014, $-$0.003]). On B2 and B3, every change was smaller than 0.002~\textdegree{}C (Fig.~\ref{fig:ladder}).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_information_ladder.pdf}
+\caption{Retrieval helps only a model that lacks the information. (a), (b) Change in RMSE when a key's retrieved values are added to the ridge, relative to adding as many random past windows (the key's control), at four levels of information. Negative values favour the key. Development years 2007--2018, all days, 36 year--season clusters. (c) RAFT on hourly 2 m temperature (48-hour forecasts) against its random control, with a 12- or 96-hour input window, with and without the time of day and year as inputs (9 clusters; descriptive). Bars are 95\% intervals from the paired cluster jackknife.}
+\label{fig:ladder}
+\end{figure*}
+
+RAFT changed the all-days error by less than 0.003~\textdegree{}C at any level, B0 included, and never beat its random control. Its key, the Pearson correlation of the 14-day shape, ignores both the season and the temperature level, and the shape alone says nothing usable about the next five days.
+
+RAFT also has an add-on mode that corrects a network's forecasts. It lowered the WBGT LSTM's error by 0.041~\textdegree{}C [$-$0.080, $-$0.002], against our prediction, but random windows did the same (difference +0.001~\textdegree{}C). The add-on had learned a constant shift, a bias correction, not retrieval. Every add-on raised the heatwave-day error (C3-hop, WBGT: +0.446~\textdegree{}C [+0.368, +0.523]), because a correction fitted on all days pulls forecasts towards ordinary days.
+
+To check that this null result is about the setting and not our code, we ran RAFT where its benchmarks live: hourly data and a short window. On Delhi's hourly 2 m temperature (training 1980--2015, validation 2016--2018, 48-hour forecasts), RAFT cut the error of a model that sees only the last 12 hours from 1.978 to 1.833~\textdegree{}C ($-$0.145~\textdegree{}C [$-$0.194, $-$0.097]). It beat its random control by 0.106~\textdegree{}C [$-$0.137, $-$0.075]. Random windows helped a little on their own ($-$0.039~\textdegree{}C), because any past windows carry the average shape of the daily cycle, which 12 hours of input do not show. With a 96-hour window RAFT's gain fell to $-$0.029~\textdegree{}C, and with the phase of the day given it fell to $-$0.079~\textdegree{}C at 12 hours; against random windows, these gains were $-$0.028 and $-$0.064~\textdegree{}C (Fig.~\ref{fig:ladder}(c)). RAFT works when the retrieved windows carry what the input lacks. (Nine clusters: descriptive.)
+
+% Sources: retrieval_study/results/step1.md; step1e.md.
+
+\subsection{Why the analogues fail: a similar past is not a similar future}
+
+The analogues failed because Delhi's recent past barely predicts its next five days. Windows that look alike were not followed by alike futures, the windows that were followed by matching futures could not be found from the inputs, and analogues of hot days were followed by ordinary ones.
+
+First, we asked whether a similar past means a similar future. For each validation query (4,367 per family), we took 200 random candidates and correlated how alike the keys were with how alike the next five days' changes were. The Spearman correlation was 0.02--0.08 for both keys in both families, and $-$0.04 to +0.05 on queries with a heatwave target day (Fig.~\ref{fig:why}(a)). RAFT reports 0.60 on its benchmark (ETTh1), though without a definition, so the comparison is rough.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_why_analogues_fail.pdf}
+\caption{Why the analogues fail. Development years; 4,367 validation queries per family. (a) Spearman correlation between how alike two windows' keys are and how alike their next five days' changes are, over 200 random candidates per query; the line marks the value RAFT reports on its benchmark. (b) Median percentile rank, under each key, of the five candidates whose actual next five days were closest (the best windows); 50 is chance and 100 means ranked first. Filled markers: all queries; hollow markers: queries with a heatwave target day. (c), (d) Bias of the analogues' forecasts on heatwave target days by lead; the grey line is the bias of the best windows on the same days, all leads pooled.}
+\label{fig:why}
+\end{figure*}
+
+Second, the pool does contain good analogues, but the keys cannot find them. The five candidates whose real next five days were closest to the query's would forecast with an error of 0.29~\textdegree{}C (Tmax) and 0.37~\textdegree{}C (WBGT). Both keys rank these oracle analogues at the 52nd--60th percentile (median; 50 is chance), and at the 51st--59th on heatwave queries (Fig.~\ref{fig:why}(b)). Nothing in the last 14 days points to them.
+
+Third, the analogues are cold on heatwave days for a reason the earlier work had not seen. The R0 analogues' futures were colder than the truth by 1.6--3.6~\textdegree{}C for Tmax (leads 1 to 5) and 4.4--4.9~\textdegree{}C for WBGT; RAFT's change-based forecasts were less cold (0.6--3.0 and 2.8--4.2~\textdegree{}C; Fig.~\ref{fig:why}(c), (d)). The pool is not short of hot futures: for every heatwave-day row, some candidate's future was at least as hot as the truth. The analogues also start only a little cooler than the query, by 0.25~\textdegree{}C (Tmax) and 1.35~\textdegree{}C (WBGT), far less than their futures' deficit. The cold bias comes from what followed: windows that look like the start of a heatwave were usually followed by ordinary days. Averaging analogues builds this regression to the mean into the forecast.
+
+% Source: retrieval_study/results/step1.md (diagnostics).
+
+\subsection{Keys that carry new information, and the same information given directly}
+
+Retrieval did help when its key carried information the model's inputs lack, but giving the model that information directly helped several times more.
+
+The 500 hPa geopotential pattern over South Asia is such information: our models see only surface weather, and Indian heatwaves come with upper-level anticyclones~\cite{ratnam2016}. Retrieving on it (Rz: the last three days' anomaly fields, compared on 20 principal components) helped the B3 ridge a little for WBGT ($-$0.011~\textdegree{}C [$-$0.016, $-$0.005], also against its random control) and not for Tmax ($-$0.004~\textdegree{}C [$-$0.009, +0.002]). Given directly to the same ridge, the principal components helped far more: $-$0.046~\textdegree{}C for WBGT, and for Tmax $-$0.038~\textdegree{}C on all days and $-$0.120~\textdegree{}C on heatwave days. Retrieval delivered about a quarter of the direct gain for WBGT and none of it for Tmax (Rz was worse than the direct version by 0.036 and 0.034~\textdegree{}C, CIs above 0). Retrieval on the season so far (LW, the last 60 days) added nothing, and neither did its direct version, so weather beyond the last 14 days is not missing information.
+
+Inside C3-hop the pattern behaved the same way. As a retrieval, Rz lowered C3-hop's WBGT error by 0.023~\textdegree{}C [$-$0.041, $-$0.005] and beat its random control by 0.020~\textdegree{}C [$-$0.040, $-$0.000]; on heatwave days it did nothing (+0.004~\textdegree{}C [$-$0.120, +0.128]). Given directly, as ten daily principal components on each of the 14 input days, the pattern lowered the error by 0.083~\textdegree{}C [$-$0.108, $-$0.057] for WBGT and 0.057~\textdegree{}C [$-$0.091, $-$0.024] for Tmax, about 4\% and 3\%. It beat Rz by 0.059~\textdegree{}C [$-$0.083, $-$0.035] (Fig.~\ref{fig:direct}).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_direct_vs_retrieved.pdf}
+\caption{The upper-air pattern helps more given directly than retrieved. Change in RMSE when the 500 hPa pattern is added, against the same model without it, all days. (a) The ridge at level B3, one to five days ahead (development years, 36 clusters). (b) C3-hop on the development years. Retrieval on the pattern (Rz) was trained into C3-hop for WBGT only, because its screen failed for Tmax. (c) C3-hop on 2019--2021, after the development period (9 clusters; descriptive). (d) The ridge two to three weeks ahead (weeks 2 and 3 pooled), where the direct version (B4) adds the pattern and the last 60 days to B3. The control gives each year another year's pattern on the same dates. Bars are 95\% intervals.}
+\label{fig:direct}
+\end{figure*}
+
+A control gave each year the upper-air pattern of another year on the same dates, which keeps the season and breaks the link to the right day. It was no better than C3-hop (Tmax: +0.020~\textdegree{}C [$-$0.004, +0.044]), and the real input beat it by 0.077~\textdegree{}C (Tmax) and 0.080~\textdegree{}C (WBGT). So the gain is information about the day, not the extra channels. On Tmax heatwave days the direct input cut the error from 1.827 to 1.603~\textdegree{}C ($-$0.224~\textdegree{}C [$-$0.409, $-$0.038]) and the cold bias from $-$1.25 to $-$0.98~\textdegree{}C, though this rests on 11 clusters. On WBGT heatwave days there was no detectable gain ($-$0.069~\textdegree{}C [$-$0.208, +0.071]).
+
+On 2019--2021, years after the development period, the same model kept its all-day gain: WBGT $-$0.089~\textdegree{}C [$-$0.158, $-$0.020] and Tmax $-$0.083~\textdegree{}C [$-$0.158, $-$0.008], about 4\% each. These years were used by the locked test, so this check is descriptive (9 clusters). Over the same years, Rz's gain was nil ($-$0.004~\textdegree{}C [$-$0.040, +0.032]).
+
+The strongest key is a numerical forecast of the target day. An analogue ensemble keyed on ECMWF's HRES forecast (Tmax, 2016--2018) averages the observed outcomes of the 20 most similar past forecasts of the same lead. It beat C3-hop by 0.506~\textdegree{}C [$-$0.819, $-$0.192], or 26\%, and its random control by 1.19~\textdegree{}C. Its key--value correlation was only 0.09--0.16, so that diagnostic understates a key's value. But the ensemble only tied ECMWF's own bias-corrected forecast ($-$0.124~\textdegree{}C [$-$0.297, +0.049]): it delivered ECMWF's information and added none (9 clusters, descriptive).
+
+% Sources: retrieval_study/results/step2.md, step4.md, step5.md, step6.md; evaluation_v2/rz_gate.md; evaluation_test/test_results.md.
+
+\subsection{A learned retriever finds the right windows, but the network already knows what they say}
+
+A key trained to find windows with similar futures found them far better than our hand-made keys and helped the straight-line model even with every input, but it added nothing to C3-hop.
+
+If hand-made keys cannot find the right analogues, a key learned for the job might. We trained a small network to map a window's full testbed inputs (B3) to a 16-dimensional key, so that windows with similar five-day futures lie close together. Each window was paired with its five oracle analogues and trained with a contrastive loss (InfoNCE with in-batch negatives), as in dense passage retrieval~\cite{karpukhin2020}. The training years were split into three groups by year, and each window was retrieved with an encoder trained on the other two (Section~\ref{sec:methods}).
+
+The learned key ranked the oracle analogues at the 72nd (Tmax) and 76th (WBGT) percentile, against the 52nd--60th for R0's and RAFT's keys, and its key--value correlation rose to 0.30 and 0.48 (Fig.~\ref{fig:learned}(a)). On the ridge it helped at every level. Its gain shrank as information was added but never reached zero: for Tmax $-$0.298, $-$0.086, $-$0.060 and $-$0.014~\textdegree{}C from B0 to B3, and for WBGT $-$0.320, $-$0.144, $-$0.075 and $-$0.005~\textdegree{}C (B3 intervals: [$-$0.021, $-$0.007] and [$-$0.010, $-$0.000]; Fig.~\ref{fig:learned}(b)). Random windows added nothing, so the gain is the key's. With every input (B3) it gave no heatwave-day gain (Tmax $-$0.033~\textdegree{}C [$-$0.091, +0.025]; WBGT $-$0.013~\textdegree{}C [$-$0.040, +0.014]).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_learned_retriever.pdf}
+\caption{A learned retriever finds the right windows, but C3-hop already has what they say. (a) Median percentile rank of the best windows under each key, as in Fig.~\ref{fig:why}(b). (b) Key--value correlation, as in Fig.~\ref{fig:why}(a). The hand-made keys, R0 and RAFT, are grey. (c) Change in RMSE when the learned key's retrieved values are added to the ridge, against no retrieval, by information level (development years, 36 clusters). (d) C3-hop retrained with the learned key's five values as extra inputs (Tmax; 10 seeds in each of the four folds), against C3-hop, on all days (36 clusters) and heatwave days (11 clusters). Bars are 95\% intervals.}
+\label{fig:learned}
+\end{figure*}
+
+This contradicted our deciding prediction (P16) that a key learned from the same inputs could add nothing to B2 and B3. A likely reason is that averaging the most similar windows is a nonlinear function of the inputs, which a straight-line model cannot build itself.
+
+A network can build such functions, so we tested the key with C3-hop in two stages (Section~\ref{sec:methods}). In a screen on C3-hop's saved forecasts, a correction built from the key's retrieved values beat one built from random windows by only 0.0024~\textdegree{}C for Tmax ([$-$0.0046, $-$0.0001], $p$ = 0.043; about 0.1\% of the error) and not at all for WBGT ($-$0.0008~\textdegree{}C [$-$0.0027, +0.0011]). By the pre-registered rule, the Tmax pass sent the key to the second stage: C3-hop retrained with the key's five values as extra inputs (40 networks).
+
+Its all-day error did not change: 2.065 to 2.071~\textdegree{}C, +0.006~\textdegree{}C [$-$0.017, +0.028] (Fig.~\ref{fig:learned}(c)). On heatwave days the error fell by 0.063~\textdegree{}C, but the interval [$-$0.216, +0.091] spans zero (11 clusters). The random-window control, run only after a gain, was not needed. The learned key finds better windows, and C3-hop already has what those windows tell it.
+
+% Sources: retrieval_study/results/step7.md; step8.md.
+
+\subsection{A prediction written in advance holds two to three weeks ahead}
+
+Written down before testing, the principle predicted what happened two to three weeks ahead: a longer horizon created no retrieval gain, and the upper-air pattern helped more given directly than retrieved.
+
+On benchmark data, retrieval gains have been reported to grow with the horizon~\cite{uhse2026}. If a longer horizon by itself made retrieval useful, a key built from the inputs should start to help. Our principle predicts it should not: two or three weeks ahead the last 14 days say little, and what is predictable is slow, such as the large-scale circulation and the season so far. We pre-registered five predictions (P20--P24) for weekly-mean Tmax and WBGT in week 1 (days 1--7), week 2 (8--14) and week 3 (15--21). We used the ridge testbed with a new level, B4, that also receives the 500 hPa pattern of the last three days and the last 60 days directly (Section~\ref{sec:methods}).
+
+Little is predictable at these leads (P24). Over weeks 2 and 3, climatology's error was 2.024~\textdegree{}C (Tmax) and 1.602~\textdegree{}C (WBGT). Damped persistence improved on it by 0.046~\textdegree{}C [$-$0.085, $-$0.007] and 0.013~\textdegree{}C [$-$0.025, $-$0.001]. A ridge on the season and the 500 hPa pattern, our version of a circulation-based baseline after Ratnam et al.~\cite{ratnam2016}, improved on it by 0.071~\textdegree{}C [$-$0.138, $-$0.005] and 0.068~\textdegree{}C [$-$0.109, $-$0.027]. At week 3 the best model was only 1.9\% (Tmax) and 5.1\% (WBGT) better than climatology (Fig.~\ref{fig:weeks}(a)).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_two_to_three_weeks.pdf}
+\caption{Two to three weeks ahead. Weekly means of days 1--7, 8--14 and 15--21; development years. (a), (b) Skill over climatology, 100 $\times$ (1 $-$ RMSE / climatology's RMSE), of damped persistence, the ridge at levels B1 to B4, and a ridge on the season and the 500 hPa pattern after Ratnam et al.~\cite{ratnam2016}; the best model at week 3 is drawn in black. (c), (d) Change in RMSE when each key's retrieved values are added to the ridge at B3, against its random control, by week (36 clusters). Bars are 95\% intervals.}
+\label{fig:weeks}
+\end{figure*}
+
+A longer horizon created no retrieval gain (P20). RAFT helped at no level that knows the season (at B3, against random windows: Tmax +0.002~\textdegree{}C, WBGT +0.000~\textdegree{}C), and no key's gain against its random control grew from week 1 to week 3 (Fig.~\ref{fig:weeks}(b)).
+
+The slow information exists for Tmax: B4 beat B3 by 0.031~\textdegree{}C [$-$0.059, $-$0.002] (P21; $p$ = 0.037), though not for WBGT ($-$0.009~\textdegree{}C [$-$0.026, +0.009]). Retrieving on the 500 hPa pattern delivered none of it once the model knew the season: Rz at B3 changed the error by $-$0.001~\textdegree{}C in both families, so P22 failed. Retrieval helped only B0, the level without the season, as at one to five days: Rz in both families (Tmax $-$0.034~\textdegree{}C, WBGT $-$0.013~\textdegree{}C) and the 60-day key for Tmax ($-$0.196~\textdegree{}C).
+
+Given directly, the pattern did better than retrieved (P23). B1 with Rz was worse than the season-and-pattern ridge by 0.051~\textdegree{}C [+0.027, +0.076] for WBGT and 0.025~\textdegree{}C [$-$0.002, +0.052] for Tmax. Four of the five predictions held. The failure, P22, matches the earlier finding that retrieval is a weak channel even for information that exists.
+
+% Source: retrieval_study/results/step9.md.
+
+\section{Discussion}\label{sec:discussion}
+
+Retrieval helped a forecast when, and only when, the retrieved examples carried information that the model's own inputs lacked. On the locked test, regional retrieval lowered the error of the LSTM that could not see the region, though not significantly after correction, and did nothing for C3-hop, which could. On the ridge testbed, analogues helped only the level that did not know the season. The keys failed because a similar recent past was not followed by a similar future, and averaging analogues pulled heatwave forecasts towards ordinary days. Keys that carried new information did help, but giving the model that information directly helped several times more. A key trained for the job found far better windows and still added nothing to C3-hop. Written down before it was tested, the same principle predicted four of five outcomes two to three weeks ahead.
+
+\subsection{Why published gains and ours differ}
+
+Our results do not contradict the papers that report gains; they explain where those gains come from. RAFT's gains are on hourly and 15-minute series such as electricity load and traffic~\cite{han2025}, data with a strong daily cycle; on the one daily dataset and the weather dataset of its own benchmarks, it was not the best model. On our hourly data RAFT cut the error by 7\% when the 12-hour input window did not contain the daily cycle. The gain was five times smaller with a 96-hour window and shrank again when the model was told the hour. On daily data the cycle that matters, the season, is an input, and the gain vanished.
+
+Deznabi, Kumar and Fiterau~\cite{deznabi2025} retrieve data from spatially correlated locations to forecast a site with no history of its own. That is the kind of information C3-hop reads from its 27 upstream points, and it is where our confirmed gain over the Delhi-only LSTM (H1) comes from, so our result agrees with theirs rather than contradicting it. Uhse~\cite{uhse2026} states a principle close to ours on benchmark data, that retrieval helps most where the lookback window says least, and reports gains that grow with the horizon on some datasets. Our step 9 separates the two ideas: once the model knew the season, a longer horizon created no gain by itself.
+
+The one strong key points the same way. Keyed on ECMWF's forecast of the target day, the analogue ensemble beat C3-hop by 26\%, because a numerical forecast is information that no 14-day input contains; operational analogue ensembles are keyed the same way~\cite{dellemonache2013}. It only tied ECMWF's own bias-corrected forecast, though: retrieval passed the information on and added none.
+
+\subsection{A check before building retrieval}
+
+The principle gives a cheap check to run before building a retrieval-augmented model. Ask what the retrieved examples know that the model's inputs do not, and measure it: add the key's retrieved values to a ridge at increasing levels of information, each against a control that retrieves random windows, and compute the key--value correlation and the rank of the oracle analogues. On a CPU these screens took minutes (about 5 minutes per family for the learned key's screen on C3-hop's saved forecasts), while training C3-hop with the learned key took 4.3 hours for one family. Their answers matched the networks' results. Analogues added nothing once the model had the season and the inputs, as Rg added nothing to C3-hop; Rz gave a small WBGT gain in both; and the same upper-air information given directly helped more in both. The check is a screen, not a guarantee. The learned key helped the ridge at every level and still added nothing to C3-hop, probably because a network can build for itself the nonlinear feature that retrieval supplies to a ridge. When a key does carry information, the next question is whether the model can be given that information directly.
+
+\subsection{Operational forecasts}\label{sec:operational}
+
+C3-hop is not Delhi's best forecast. ECMWF's forecasts, available every day, were more accurate on all days over the years their archive covers: for WBGT, 1.97~\textdegree{}C (IFS) and 1.68~\textdegree{}C (AIFS Single~\cite{lang2024}, 2025--2026 only) against C3-hop's 2.22 and 2.26~\textdegree{}C on the same days; for Tmax, 1.76~\textdegree{}C (IFS) against 2.13~\textdegree{}C. These comparisons rest on 6--9 clusters and are descriptive. Blending C3-hop into a bias-corrected ECMWF forecast lowered the all-day error by 4--8\% but raised the WBGT heatwave-day error by 0.27--0.40~\textdegree{}C. C3-hop, like the analogues, is too cold on heatwave days (by 1.9~\textdegree{}C for Tmax and 2.7~\textdegree{}C for WBGT on the test), so it pulls the blend down on the days that matter most. The paper's claim is therefore about when retrieval helps, not about a better forecaster. The only input that showed any sign of helping on heatwave days, the 500 hPa pattern, did so when given directly (Tmax, 11 clusters); whether it adds anything to a numerical forecast, which already models the upper air, we did not test.
+
+% Sources: followup/results/global_models.md; followup/results/corrector.md (both on the phase3-extras branch until the merge).
+
+\subsection{Limitations}
+
+The study covers one city, so the numbers are Delhi's; whether the principle holds elsewhere is untested here. Most effects are hundredths of a degree over 36 clusters; heatwave days have 11--14 clusters in development and 8--10 in the test, so heatwave-day intervals are wide. Several steps rest on a ridge testbed, chosen because it is cheap and its inputs are under our control; the tests inside C3-hop (steps 4 and 8, and the development runs with Rg and Rz) support the same conclusion. The retrieval study reused the development years that had chosen our models, so it is evidence about mechanisms, and its looks at the test years are descriptive. ERA5 is both input and truth. Against the rebuilt Safdarjung record our models kept their order, but C3-hop's lead over the hot-day-weighted ridge shrank to $-$0.025~\textdegree{}C [$-$0.097, +0.047], and ERA5 ran 0.88~\textdegree{}C colder than the station in 2019--2025. The upper-air data end in 2021, so the direct upper-air input was tested on 2019--2021 only; a prospective season would be its clean test. Finally, we did not try every retrieval design. Re-ranking, confidence-weighted mixing as in kNN-LM~\cite{khandelwal2020} and hybrid keys remain untested, although the learned key suggests that better search alone would not change the result for C3-hop.
+
+\section{Conclusion}\label{sec:conclusion}
+
+Retrieval is a channel for information, not a source of it. For Delhi's daily heat, one to five days and two to three weeks ahead, it had nothing to carry that the model could not be given more directly. Before retrieving, ask what the retrieved examples know that the model does not.
+
+\begin{thebibliography}{00}
+\bibitem{ndma2019} National Disaster Management Authority, ``National guidelines for preparation of action plan -- Prevention and management of heat wave,'' Ministry of Home Affairs, Government of India, 2019.
+\bibitem{dhap2025} Delhi Disaster Management Authority, ``Delhi heat action plan 2025,'' Government of National Capital Territory of Delhi, 2025. [URL to add]
+\bibitem{iso7243} \emph{Ergonomics of the Thermal Environment---Assessment of Heat Stress Using the WBGT (Wet Bulb Globe Temperature) Index}, ISO 7243:2017, International Organization for Standardization, 2017.
+\bibitem{lewis2020} P. Lewis \emph{et al.}, ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{Advances in Neural Information Processing Systems}, vol. 33, 2020.
+\bibitem{han2025} S. Han, S. Lee, M. Cha, S. O. Arik, and J. Yoon, ``Retrieval augmented time series forecasting,'' in \emph{Proc. 42nd Int. Conf. Mach. Learn. (ICML)}, ser. PMLR, vol. 267, 2025, pp. 21774--21797.
+\bibitem{deznabi2025} I. Deznabi, P. Kumar, and M. Fiterau, ``Resolution-aware retrieval augmented zero-shot forecasting,'' 2025, arXiv:2510.16695.
+\bibitem{lorenz1969} E. N. Lorenz, ``Atmospheric predictability as revealed by naturally occurring analogues,'' \emph{J. Atmos. Sci.}, vol. 26, no. 4, pp. 636--646, 1969.
+\bibitem{vandendool1989} H. M. van den Dool, ``A new look at weather forecasting through analogues,'' \emph{Mon. Weather Rev.}, vol. 117, no. 10, pp. 2230--2247, 1989.
+\bibitem{dellemonache2013} L. Delle Monache, F. A. Eckel, D. L. Rife, B. Nagarajan, and K. Searight, ``Probabilistic weather prediction with an analog ensemble,'' \emph{Mon. Weather Rev.}, vol. 141, pp. 3498--3516, 2013.
+\bibitem{uhse2026} V. Uhse, ``GNA: Granular neighbor assembly for retrieval-augmented multivariate time-series forecasting,'' 2026, arXiv:2609.36281.
+\bibitem{ratnam2016} J. V. Ratnam, S. K. Behera, S. B. Ratna, M. Rajeevan, and T. Yamagata, ``Anatomy of Indian heatwaves,'' \emph{Sci. Rep.}, vol. 6, Art. no. 24395, 2016.
+\bibitem{nosek2018} B. A. Nosek, C. R. Ebersole, A. C. DeHaven, and D. T. Mellor, ``The preregistration revolution,'' \emph{Proc. Natl. Acad. Sci. USA}, vol. 115, no. 11, pp. 2600--2606, 2018.
+\bibitem{hersbach2020} H. Hersbach \emph{et al.}, ``The ERA5 global reanalysis,'' \emph{Q. J. R. Meteorol. Soc.}, vol. 146, pp. 1999--2049, 2020.
+\bibitem{zippenfenig2023} P. Zippenfenig, ``Open-Meteo.com weather API,'' Zenodo, 2023, doi: 10.5281/zenodo.7970649.
+\bibitem{liljegren2008} J. C. Liljegren, R. A. Carhart, P. Lawday, S. Tschopp, and R. Sharp, ``Modeling the wet bulb globe temperature using standard meteorological measurements,'' \emph{J. Occup. Environ. Hyg.}, vol. 5, no. 10, pp. 645--655, 2008.
+\bibitem{rasp2024} S. Rasp \emph{et al.}, ``WeatherBench 2: A benchmark for the next generation of data-driven global weather models,'' \emph{J. Adv. Model. Earth Syst.}, vol. 16, Art. no. e2023MS004019, 2024.
+\bibitem{imd} India Meteorological Department, ``FAQ on heat wave.'' Accessed: 2026. [Online]. Available: \url{https://internal.imd.gov.in/section/nhac/dynamic/FAQ_heat_wave.pdf}
+\bibitem{abboud2022} R. Abboud, R. Dimitrov, and \.{I}. \.{I}. Ceylan, ``Shortest path networks for graph property prediction,'' in \emph{Proc. 1st Learn. Graphs Conf. (LoG)}, ser. PMLR, vol. 198, 2022, pp. 5:1--5:25.
+\bibitem{li2018} Y. Li, R. Yu, C. Shahabi, and Y. Liu, ``Diffusion convolutional recurrent neural network: Data-driven traffic forecasting,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2018.
+\bibitem{mackinnon2023} J. G. MacKinnon, M. \O{}. Nielsen, and M. D. Webb, ``Cluster-robust inference: A guide to empirical practice,'' \emph{J. Econometrics}, vol. 232, no. 2, pp. 272--299, 2023.
+\bibitem{holm1979} S. Holm, ``A simple sequentially rejective multiple test procedure,'' \emph{Scand. J. Statist.}, vol. 6, no. 2, pp. 65--70, 1979.
+\bibitem{menne2012} M. J. Menne, I. Durre, R. S. Vose, B. E. Gleason, and T. G. Houston, ``An overview of the Global Historical Climatology Network-Daily database,'' \emph{J. Atmos. Ocean. Technol.}, vol. 29, pp. 897--910, 2012.
+\bibitem{smith2011} A. Smith, N. Lott, and R. Vose, ``The Integrated Surface Database: Recent developments and partnerships,'' \emph{Bull. Amer. Meteorol. Soc.}, vol. 92, pp. 704--708, 2011.
+\bibitem{lang2024} S. Lang \emph{et al.}, ``AIFS -- ECMWF's data-driven forecasting system,'' 2024, arXiv:2406.01465.
+\bibitem{ansari2025} A. F. Ansari \emph{et al.}, ``Chronos-2: From univariate to universal forecasting,'' 2025, arXiv:2510.15821.
+\bibitem{das2024} A. Das, W. Kong, R. Sen, and Y. Zhou, ``A decoder-only foundation model for time-series forecasting,'' in \emph{Proc. 41st Int. Conf. Mach. Learn. (ICML)}, ser. PMLR, vol. 235, 2024, pp. 10148--10167.
+\bibitem{karpukhin2020} V. Karpukhin \emph{et al.}, ``Dense passage retrieval for open-domain question answering,'' in \emph{Proc. Conf. Empirical Methods Natural Lang. Process. (EMNLP)}, 2020, pp. 6769--6781.
+\bibitem{khandelwal2020} U. Khandelwal, O. Levy, D. Jurafsky, L. Zettlemoyer, and M. Lewis, ``Generalization through memorization: Nearest neighbor language models,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2020.
+\end{thebibliography}
+
+\end{document}

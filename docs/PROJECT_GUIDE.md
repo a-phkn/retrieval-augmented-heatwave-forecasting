@@ -6,7 +6,8 @@
 > log at the end. Short forms are explained in [`GLOSSARY.md`](GLOSSARY.md); the original
 > plan is in [`PLAN_REVIEW_v5.md`](PLAN_REVIEW_v5.md) (historical).
 >
-> **Last updated:** 2026-10-25 (review fixes; forecasting research complete, Phase 6 in progress)
+> **Last updated:** 2026-12-04 (the lead paper drafted and moved to Overleaf, §12). Earlier: steps 7–9 of the
+> retrieval study and the blend with ECMWF's forecasts (2026-11-29 to 2026-12-01).
 
 ## Final state at a glance (2026-10-25)
 
@@ -22,7 +23,11 @@
   (WBGT) and 54% (Tmax) of the time there, and a yes/no WBGT warning catches about 9% of heatwave days. A warning
   on the probability, at a level set on 2007–2018, catches about 47% (vs 6% when counting isolated hot days too), at
   the cost of about 4 false alarms in 5.
-- **Retrieval** was never adopted: no variant beat its random control on heatwave days.
+- **Retrieval** was never adopted: no variant beat its random control on heatwave days. **Why** (retrieval study,
+  2026-11-11, §9.2): retrieval only helps when it brings information the model's inputs lack, and our models already
+  have everything Delhi's own past could add. On heatwave days the analogues regress to the mean. The upper-air
+  pattern, which the models lacked, helps when given directly (2007–2018: 3–4% on all days; Tmax heatwave days 12%,
+  still to be confirmed on new data).
 - **Known issues** in the frozen code and protocol: [`KNOWN_DEVIATIONS.md`](KNOWN_DEVIATIONS.md).
 - §8 and §9 below record the work **as it happened**, week by week; text there written in the future tense is
   historical. The current results are §9.0 and the README.
@@ -1115,6 +1120,223 @@ against the saved documents; details in `sources/PHASE6_PART_D_RESULT.md`):
   stated limitation. (A 2022 paper by IMD authors notes Delhi's heat stress is lower than
   Chennai's because Delhi is less humid.)
 
+### 9.2 Why retrieval didn't help, and what could (retrieval study, 2026-11-11; branch `retrieval-improvements`)
+
+**Why this study:**
+- Our mentor asked (meeting 2026-11-09) why our retrieval failed when the papers we based it on report gains, and
+  whether another kind of retrieval could work.
+- Every step's rules and predictions were written down and pushed before it ran (`context/decisions_retrieval.md`).
+- Development years 2007–2018 only. Code: `retrieval_study/`; reports: `retrieval_study/results/`.
+
+**The two reference papers, and what they actually tested:**
+- **RAFT** (Han et al. 2025, arXiv 2505.04163):
+  - It finds past stretches of the same series whose *shape* matches the input, and gives a straight-line model the
+    *changes* that followed them.
+  - Its gains are on hourly and 15-minute data (electricity, traffic), predicted 96–720 steps ahead.
+  - On its one daily dataset (exchange rates), and on its weather data, it was not the best model.
+- **Deznabi, Kumar & Fiterau 2025** (arXiv 2510.16695):
+  - It retrieves *other weather stations at the same moment*, for a place with no history of its own.
+  - That is what our graph model does with its 27 upstream points, and it is where our confirmed gain (H1) comes
+    from. We replicated this paper rather than contradicting it.
+
+**The experiment, an "information ladder":**
+- The same retrieval is added to a straight-line model that knows more and more:
+  - B0: only the target's last 14 days;
+  - B1: + the season;
+  - B2: + all Delhi inputs;
+  - B3: + the region.
+- Two retrievals are tested: RAFT exactly as published, and our own (R0). Each is compared with no retrieval and with
+  random past days.
+
+**What we found (step 1):**
+- **Retrieval helps only when it brings information the model lacks.**
+  - Our own retrieval cuts the B0 model's error by about 0.15 °C (6%), and beats random past days.
+  - Give the model the season directly and the gain vanishes.
+  - With all Delhi inputs, or the region as well, retrieval changes nothing (less than 0.002 °C).
+  - The same holds in both families.
+- **RAFT adds nothing at any level, not even to the B0 model.** Its key ignores the temperature level, and the
+  *shape* of the last 14 days says nothing useful about the next 5 days' changes.
+- **A similar past barely means a similar future here.** How alike two past fortnights are predicts how alike their
+  next 5 days were with a correlation of only 0.02–0.08. RAFT reports 0.60 on its data. This turned out to be a coarse
+  measure: ECMWF's forecast as the key scores only 0.09–0.16, yet works well (step 5 below), so it is supporting
+  evidence only.
+- **The right examples exist but can't be found.**
+  - For each day, the pool does hold 5 past windows whose next 5 days really matched. Using them would give errors of
+    0.3–0.4 °C.
+  - But nothing in the last 14 days points to them: our keys rank them at chance (the 52nd–60th percentile).
+- **The "cold days" explained.** On heatwave days the analogues' futures are 1.6–3.6 °C (Tmax) and 4.4–4.9 °C (WBGT)
+  too cold.
+  - It is not that the past has no days that hot: it always does.
+  - It is only slightly that the analogues start cooler.
+  - Mostly, windows that look like today were usually followed by ordinary days. The last 14 days at Delhi don't
+    tell a coming heatwave apart. This is regression to the mean.
+- **RAFT's add-on to our trained networks carries no information.** Its only effect was a constant correction,
+  which random retrieval gave equally, and that correction made heatwave days worse.
+- Report: `retrieval_study/results/step1.md`.
+
+**The positive control (step 1e): is our RAFT code simply broken?**
+- The test: the same RAFT code, run where its paper's gains come from. That is Delhi's *hourly* temperature with a
+  short input window, forecasting the next 48 hours.
+- **It works there.**
+  - With a 12-hour window, RAFT cuts the error by 7% (0.145 °C) and beats random past windows clearly.
+  - With a 96-hour window, which already contains the daily cycle, the gain is five times smaller.
+  - Telling the model the time of day directly roughly halves the gain again.
+- So retrieval pays off when the input can't see the cycle that repeats, and retrieval supplies it. In our daily task
+  the cycle that matters (the season) is given to the model directly, so retrieval has nothing left to add.
+- A July 2026 study (Cakiroglu et al., arXiv 2609.20193) reports the same pattern across benchmarks: retrieval's
+  benefit follows the input window relative to the dominant cycle.
+- Report: `retrieval_study/results/step1e.md`.
+
+**Step 2: can retrieval help our best model (C3-hop)?**
+- **Skipped, because step 1 already answered them:**
+  - RAFT inside C3-hop: RAFT added nothing anywhere.
+  - A bigger pool of past examples from other places: the pool isn't short of hot days.
+  - A learned similarity on the same inputs: there is no information left to find.
+- **Screened:** the two kinds of retrieval that bring something C3-hop doesn't see, and retrieval for ranges. Each was
+  checked twice: does it add information to a straight-line model that sees roughly what C3-hop sees, and does it
+  tell us anything about C3-hop's own errors?
+- **Upper air (Rz, matching on the 500 hPa pattern): the only one that helps, and only a little.**
+  - WBGT on ordinary days: about 0.5–1% better. The full C3-hop + Rz model, trained in October, gave −0.023 °C.
+  - Nothing on heatwave days, and nothing for Tmax.
+  - **The same upper-air information given directly does much more:** −0.038 °C (Tmax) and −0.046 °C (WBGT) on all
+    days, and −0.12 °C on Tmax heatwave days in the straight-line screen.
+  - So retrieval is a weak way to deliver information, not a source of it.
+- **Season-to-date (the last 60 days): nothing.** Weather beyond the last 14 days isn't missing information.
+- **Ranges from the most similar past situations: worse on heatwave days.** They catch the truth 70% (Tmax) and 15%
+  (WBGT) of the time, against 79% and 41% for ordinary ranges. Similar-looking past situations were mostly ordinary
+  days with small errors, so the ranges get narrower exactly when they should widen: regression to the mean again.
+- Report: `retrieval_study/results/step2.md`.
+
+**Step 4: the upper-air pattern given to C3-hop directly (not retrieval)**
+- **The test:** C3-hop exactly as frozen, plus 10 numbers per input day that sum up that day's 500 hPa pattern over
+  South Asia (its first 10 principal components). Nothing else changes. 10 seeds × 4 folds, both families.
+- **It helps in both families, more than the straight-line screen suggested:**
+  - WBGT: 2.248 → 2.165 °C on all days (−0.083, about 4%), at every lead. Retrieval of the same pattern (Rz) gave
+    only −0.023; the direct input beats it by 0.059 °C.
+  - Tmax: 2.065 → 2.008 °C (−0.057, about 3%), growing with lead.
+- **Heatwave days:**
+  - Tmax: 1.83 → 1.60 °C (−0.22, about 12%), and less cold (bias −1.25 → −0.98 °C). This is the project's first
+    heatwave-day gain with its CI below 0. But it rests on only 11 year × season clusters and is one of many
+    comparisons, so new data must confirm it. One new season (2027) adds too few clusters for a CI, so on its own
+    it would be a descriptive check.
+  - WBGT: no detectable gain (−0.07 °C, CI includes 0).
+- **Is it the information, or just more inputs?** The check: the same run with each year's upper-air numbers taken
+  from a different year (same calendar dates, so the season is kept).
+  - In both families the shuffled model is no better than plain C3-hop (WBGT 2.245 vs 2.248 °C; Tmax 2.085 vs
+    2.065 °C, within noise), and the real input beats it: by 0.080 °C (WBGT) and 0.077 °C (Tmax) on all days.
+  - On Tmax heatwave days it beats the shuffled model by 0.22 °C too (same 11-cluster caveat), and the shuffled model
+    stays as cold as C3-hop (bias −1.20 °C). So it is the right day's upper air that helps, not more inputs.
+- So the upper air is information C3-hop lacks, and given directly it is used far better than through retrieval.
+- Caveat: the 500 hPa data we have end in 2021, so of the test years only 2019–2021 can be checked (step 6).
+- Report: `retrieval_study/results/step4.md`.
+
+**Step 6: the same model on 2019–2021 (post-test, descriptive)**
+- **The test:** step 4's model trained once more, as the test models were (fit 1980–2016, early stopping on
+  2017–2018), and scored on the 2019–2021 windows. These are the test years with 500 hPa data. It is compared with
+  C3-hop's own test forecasts on the same windows and seeds.
+- **The gain holds, and did not shrink:**
+  - WBGT 2.276 → 2.187 °C on all days (−0.089);
+  - Tmax 2.239 → 2.156 °C (−0.083).
+  - Both are about 4%, at every lead.
+  - We had predicted a smaller gain than on the development years. That prediction failed, in the model's favour.
+- **Heatwave days:** lower error in both families (Tmax −0.39 °C, WBGT −0.16 °C), but on 3–5 year × season clusters.
+  That is too few to conclude anything.
+- **Still descriptive:** the one-time test already used these years, and 9 clusters make the CIs fragile. Only new
+  years could confirm it. The 2027 season was dropped (2026-11-29), so the one further check left is 2022–2026 with
+  fresh 500 hPa data, and that would be descriptive too.
+- Report: `retrieval_study/results/step6.md`.
+
+**Step 5: retrieval keyed on ECMWF's own forecast (Tmax, 2016–2018; descriptive, one fold)**
+- **The test:** the classic weather-forecasting use of retrieval, the analogue ensemble. For each day, find the 20
+  past days when ECMWF's forecast for Delhi looked most like today's, and average what really happened on them.
+- **It works:** 26% lower error than C3-hop on all days (1.47 vs 1.97 °C), better at every lead, and less cold on
+  heatwave days (1.54 vs 2.02 °C). Random past days do far worse (2.66 °C).
+- **But the forecast does the work.** It only ties ECMWF's own forecast after a simple correction (1.59 °C, the
+  difference within noise); the retrieval mainly removes the forecast's cold bias.
+- So the same retrieval that adds nothing with Delhi's past as the key gives a large gain when the key is a forecast:
+  the information principle again.
+- Report: `retrieval_study/results/step5.md`.
+
+**Step 7: a learned retrieval key (2026-11-29; pre-registered, development folds)**
+- **The test:** the standard RAG technique we had not tried, a retriever trained for the job.
+  - A small network turns each 14-day window into 16 numbers. It is trained so that windows whose next 5 days really
+    matched land close together.
+  - Each window is looked up with a network that never trained on its year.
+  - It is added to the step 1 ladder, beside random past windows.
+- **It finds the right windows far better.** It ranks the truly matching windows at the 72nd (Tmax) and 76th (WBGT)
+  percentile, against the 52nd–60th for our hand-made keys (50 = chance).
+- **It helps the straight-line model even when that model sees everything** (B3): −0.014 °C (Tmax) and −0.005 °C
+  (WBGT). That is small, but both CIs are below 0.
+  - With Delhi's inputs but not the region (B2): −0.060 and −0.075 °C.
+  - Random windows add nothing. Heatwave days show no gain.
+- **So our step 2 argument was wrong as stated.** We had said a key learned on the same inputs could add nothing.
+  - A likely reason it can, not yet tested: averaging the 20 most similar windows is a nonlinear function of the
+    inputs, which a straight-line model cannot build.
+  - C3-hop is a network and may already have it. Step 8 tested this: the key adds nothing to C3-hop.
+- Report: `retrieval_study/results/step7.md`.
+
+**Step 8: the learned key with C3-hop (2026-11-29 to 2026-12-01; pre-registered, development folds)**
+- **Stage 1, a quick screen:** does the learned key say anything about C3-hop's errors? A straight-line correction is
+  fitted from the key's retrieved values to C3-hop's errors on its saved forecasts. It is compared with the same
+  correction built from random past windows. No network is trained.
+  - **Tmax passes, by the smallest margin:** −0.0024 °C against random windows, with a CI that just clears zero
+    ([−0.0046, −0.0001]). That is about 0.1% of C3-hop's error. A correction for testing two families would remove
+    it (not part of the rule).
+  - **WBGT fails:** −0.0008 °C, and the CI includes 0.
+  - Neither correction beats C3-hop alone. Both make heatwave days worse, as every such correction has, because they
+    pull the forecasts toward ordinary days.
+- **Stage 2, C3-hop trained with the key** (Tmax only, as the rule says; 40 networks, about 4.3 hours). The key's 5
+  values become extra inputs on each of the 14 input days.
+  - **It does not help:** all days 2.065 → 2.071 °C, +0.006 [−0.017, +0.028]. Every lead is within 0.015 °C of
+    C3-hop.
+  - Heatwave days look a little better (−0.063 °C), but the CI is wide ([−0.216, +0.091], 11 clusters), so this is
+    not evidence of a gain.
+  - The random-window control runs only if the key helps, so it was not needed. Our prediction (any gain below
+    0.014 °C) held.
+- **So:** the learned key finds better windows (step 7), but C3-hop already has what those windows tell it. Step 8 is
+  complete.
+- Report: `retrieval_study/results/step8.md`.
+
+**Step 9: retrieval 2–3 weeks ahead (2026-12-01; pre-registered, development folds)**
+- **The test:** the straight-line model forecasts the weekly mean of Tmax and WBGT for weeks 1, 2 and 3. Three keys
+  are added at each information level, each against random past windows:
+  - RAFT's shape key, built from the inputs;
+  - the upper-air pattern (Rz);
+  - the last 60 days (LW).
+
+  A new level, B4, gets the upper-air pattern and the last 60 days directly.
+- **Little is predictable at 2–3 weeks:** the best model is only 2–6% better than climatology. Damped persistence and
+  a forecast from the season and the upper air (the "Ratnam-style" baseline) beat climatology in both families.
+- **A longer horizon creates no retrieval gain (as predicted):** RAFT adds nothing at any level that knows the season,
+  and no key's gain grows from week 1 to week 3.
+- **The upper-air key does not deliver what the upper air knows** (the prediction that it would failed):
+  - Given directly, the upper-air pattern and the last 60 days help Tmax: −0.031 °C, narrowly.
+  - Retrieving on the same pattern adds nothing once the model knows the season.
+  - The direct route also beats retrieval on that pattern: by 0.051 °C for WBGT (CI above 0) and 0.025 °C for Tmax.
+- **Retrieval helps only the model that does not know the season**, as at 1–5 days (step 1).
+- **So:** the principle holds at longer leads too. Retrieval helps only where the model lacks the information, and
+  even then it is a weak channel.
+- Report: `retrieval_study/results/step9.md`.
+
+**What this means for the paper:**
+- **The contribution is the explanation.** It is backed by three main kinds of evidence (the information ladder, the
+  positive control and the oracle analogues) and one contrast case (the forecast-keyed analogue ensemble, which works).
+- **When retrieval helps:** only when the past examples carry information the model's own inputs lack. RAFT's
+  benchmarks (short windows on data with a daily cycle) are such a case. So is Deznabi et al.'s location with no
+  history, which is what our graph does.
+- **Why it doesn't help ours:** Delhi's daily heat, 1–5 days ahead, from inputs that already include the season and
+  the region, is not such a case.
+- **The one exception does not reach our best model:** a key learned for the job (step 7) finds the right windows.
+  It helps the straight-line model a little even with every input. But it adds nothing to C3-hop (step 8): the quick
+  screen found almost nothing, and C3-hop trained with the key changed by +0.006 °C on all days (the CI includes 0).
+  The network already has what the search finds.
+- **At 2–3 weeks too (step 9):** a longer horizon creates no retrieval gain. The upper-air information that helps Tmax
+  there is used better when given directly than through retrieval.
+- **What could help heatwave days:** information that tells a coming heatwave apart. The upper-air pattern is the
+  only candidate that showed any. Given to C3-hop directly (step 4), it cuts the error in both families and, for
+  Tmax, on heatwave days too (fragile; to be confirmed). It keeps its all-day gain on 2019–2021 (step 6,
+  descriptive). Through retrieval it did little.
+
 ---
 
 ## 10. Ground rules (why the results can be trusted)
@@ -1174,23 +1396,171 @@ is installed globally.
 
 ## 12. Open items
 
-Updated 2026-11-08. The forecasting research is complete: the protocol was frozen and the test run, §9.0. The
+Updated 2026-12-01. The forecasting research is complete: the protocol was frozen and the test run, §9.0. The
 critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code issues disclosed in
 `KNOWN_DEVIATIONS.md`, and the test lock and test outputs now checked automatically.
+- **The retrieval study** (§9.2), on the branch `retrieval-improvements`: why retrieval did not help, and what could.
+  This is the mentor's priority (2026-11-09).
+  - Done:
+    - steps 1 and 2;
+    - step 4: C3-hop given the upper-air pattern directly, with its shuffled-year check in both families;
+    - step 5: the analogue ensemble keyed on ECMWF's forecast;
+    - step 7: a learned retrieval key;
+    - the one-page note for the mentor (Claude Docs, "Retrieval study: one-page note");
+    - the mentor doc of every retrieval technique tried (Claude Docs, "Retrieval techniques tried: algorithms and
+      results", 2026-11-29).
+  - Step 4 is not retrieval. The 500 hPa data we have end in 2021, so testing it on 2022–2026 needs fresh
+    upper-air data.
+  - Step 6 (2026-11-24, pre-registered, descriptive): on 2019–2021 the upper-air input keeps its all-day gain,
+    about 4% in both families (WBGT −0.089 °C, Tmax −0.083 °C; 9 clusters, fragile).
+  - The 2027 season (P3-6) was dropped on 2026-11-29: there is not enough time to wait for it. So the upper-air
+    model stays a descriptive result, and the 2019–2026 test remains the only locked test.
+  - Step 7 (2026-11-29, pre-registered): a learned retrieval key finds far better-matching windows. It helps the
+    straight-line testbed even with every input (Tmax −0.014, WBGT −0.005 °C), so the "nothing left to add" argument
+    failed as written.
+  - **Step 8: the learned key with C3-hop (complete 2026-12-01).** The quick screen (2026-11-29) passed for Tmax by
+    the smallest margin (−0.0024 °C against a random add-on; the CI ends at −0.0001) and failed for WBGT. C3-hop
+    trained with the key for Tmax did not improve: +0.006 °C [−0.017, +0.028] on all days, so its control was not
+    needed. The learned key adds nothing to our best model.
+  - **Step 9: retrieval 2–3 weeks ahead (complete 2026-12-01).** The longer-lead prediction, on the straight-line
+    testbed with the development years: weekly means for weeks 2 and 3 (week 1 as the reference), against
+    climatology, damped persistence and a forecast from the season and the 500 hPa pattern (our definition of the
+    plan's "Ratnam-style" baseline).
+    - Held: the horizon alone creates no gain (RAFT adds nothing); the upper-air and 60-day information helps when
+      given directly (Tmax only, −0.031 °C, narrowly); direct use beats retrieval on the same pattern; and little is
+      predictable at week 3 (the best model is 2–5% below climatology).
+    - Failed: the upper-air key helps a model that lacks the upper air. It adds nothing once the season is known.
+  - Next, from the journal plan (Claude Docs, "Research Positioning and Journal Plan") and the heat-stress proposal
+    (2026-11-22):
+    - more cities (Jaipur and Nagpur): set aside by the user on 2026-11-29, so "one city only" stays a stated
+      limitation;
+    - a pre-registered prediction at longer leads: weekly-mean anomalies 2–3 weeks ahead, against climatology,
+      damped persistence and a Ratnam-style baseline. GNA (Uhse 2026, arXiv 2609.36281) already states the
+      principle on benchmark data, so ours is its pre-registered physical test. Pre-registered as step 9
+      (2026-12-01).
+- **The papers** (decided 2026-11-24; updated 2026-12-03 and 2026-12-04):
+  - The lead paper stays "When does retrieval help a weather forecast?".
+    - The journal is not chosen yet; every option in the journal plan stays open (2026-12-04).
+    - The IEEE conference format in Overleaf is for showing the mentor for now.
+  - There is no separate heat-stress paper or study (decided 2026-12-03 and 2026-12-04). The heat-stress analyses on
+    the branch `experiments-v2`:
+    - their protocol is `docs/PROTOCOL_V2.md`, they have their own test lock (`test-lock-v2`), and their results are
+      in `results_v2/`;
+    - they cover fixed work windows, missed alerts, and a warning trigger with a guaranteed miss rate, in Delhi,
+      Ahmedabad and Chennai.
+    - On 2026-12-01 the branch, with the proposed amendments A7–A9 (`v2-station-fix`), was merged into
+      `retrieval-improvements`, so the final merge into `main` carries it. `experiments-v2` itself is untouched, and the
+      amendments stay proposed.
+- **Heat-stress items retired** (2026-11-24): `experiments-v2` covers all of these, so they are not run here (DROPPED
+  lines in `context/decisions_phase3.md`):
+  - our planned alert-miss and unsafe-hour analyses;
+  - forecasting unsafe hours;
+  - P3-4 (conformal ranges with the cost-loss value).
+  - What we added (done 2026-11-29): two proposed amendments to the `experiments-v2` analyses, on the branch
+    `v2-station-fix` (`experiments-v2` itself is untouched):
+    - **A8: the four `experiments-v2` station analyses rerun unchanged on the rebuilt station records**
+      (`results_v2_fix/station_isd/comparison.md`).
+      - The window test (H-A) has all 12 seasons of 2007–2018 again, where cutting the files at 2010 left 4.
+      - Its primary difference just clears zero (+0.0037 [+0.00006, +0.0074]). But by its registered rule
+        (Holm-corrected with H-C and E5) it stays not supported: p 0.047, adjusted 0.094 (registered: 0.082 and 0.164).
+      - Delhi's ERA5-minus-station gap is −0.56 °C (registered −0.71).
+    - **A9: the `experiments-v2` warning trigger (E5) fed ECMWF's WBGT forecasts instead of C3-hop's, 2024–2026,
+      descriptive**
+      (`results_v2_fix/ecmwf_trigger/report.md`).
+      - All the triggers miss about 20% of rest-heavy days, as designed, but ECMWF's raise fewer false alarms.
+      - IFS's Peirce score is +0.49 to +0.56 at leads 2–5, against C3-hop's +0.45 to +0.47 and persistence's +0.41
+        to +0.47.
+      - At lead 1 persistence stays slightly ahead of IFS (+0.62 against +0.58). AIFS (2025–2026) leads at every
+        lead, +0.54 to +0.65.
+- **Order of work** (2026-11-24):
+  1. Step 6 (done).
+  2. The station rebuild for Safdarjung, Palam, Ahmedabad and Chennai (P3-7): done (2026-11-27), with the
+     Safdarjung station check rerun and the humidity check.
+  3. Step 8 (the learned key with C3-hop): done (2026-12-01, no gain). Step 9 (longer leads): done (2026-12-01).
+     More cities are set aside (2026-11-29).
+  4. The ECMWF-based trigger: done (A9, 2026-11-29, above).
+  5. The blend with ECMWF's forecasts: done (P3-2, 2026-12-01, below). A follow-up that would switch the blend off
+     on forecast-hot days was considered and skipped (user, 2026-12-01): standard methods, too little data to test.
+  6. At submission: the merge into `main`, the licence check and the code release.
 - **Phase 6, the heat advisory:** library, rule engine, verifier, the LLM step and its blind rating are done. The
   LLM version failed the rating, so the advisory uses the rule-based text (§9, Part 4). Left:
   - the demo page (the two teammate raters, on their own branch);
   - the two library fixes.
-- **Phase 3 extras**, on the branch `phase3-extras`, pre-registered in `context/decisions_phase3.md`:
-  - comparison with the IFS, AIFS and GFS forecasts;
-  - a corrector on top of global forecasts;
-  - the Safdarjung station check;
-  - conformal ranges;
-  - a benchmark;
-  - a prospective 2027 season.
-- **The paper.** The README has the results, run instructions and data notes.
+- **Phase 3 extras**, on the branch `phase3-extras`, pre-registered in `context/decisions_phase3.md`. Parked after the
+  mentor's feedback; main was merged into the branch on 2026-11-12.
+  - Done: the comparison with the IFS, AIFS and GFS forecasts.
+  - **The corrector and blend (P3-2, 2026-12-01; post-test, descriptive, 6–9 clusters)**, in
+    `followup/results/corrector.md`:
+    - Subtracting each model's average error over the last 60 days fixes the biased global models: GFS Tmax 3.73 →
+      2.36 °C, AIFS Single Tmax 1.89 → 1.39, GFS WBGT 2.65 → 2.12 (CIs below 0). IFS is barely biased and gains
+      little.
+    - Blending in C3-hop lowers ECMWF's all-day error by 4–8%, but makes heatwave days worse (WBGT +0.27 to +0.40
+      °C), so by the registered rule C3-hop adds information only to GFS Tmax. C3-hop is too cold on heatwave days
+      (it regresses towards normal), and the blend's weight is fitted mostly on ordinary days.
+    - The best forecasts here are AIFS Single blended: 1.31 °C (Tmax) and 1.56 °C (WBGT) on all days, against
+      C3-hop's 2.27 and 2.26.
+    - For the paper this is context, not a contribution: it answers "why not just use ECMWF?" honestly.
+    - **Against the station (P3-3 (iii), 2026-12-01; `followup/results/station_blend.md`; to August 2025, 6
+      clusters):** the station changes no conclusion.
+      - No model changes order with C3-hop.
+      - C3-hop still adds only to GFS: −0.368 °C [−0.685, −0.051] at Safdarjung.
+      - Blending it into IFS makes station heatwave days colder: IFS's mean error there goes from −0.46 to −0.79 °C.
+      - The bias correction pulls the forecasts towards ERA5, which runs about 0.9 °C below Safdarjung, so its gains
+        shrink against that station.
+  - The Safdarjung station check found the public station file misdated after 2010. Decided 2026-11-12: rebuild its
+    daily maxima from NOAA's hourly station reports (ISD), under its own pre-registration. On 2026-11-21 Palam (the
+    airport station) was added as a second station.
+  - **The station rebuild (P3-7, pre-registered 2026-11-25)**, in `followup/results/station_rebuild.md`:
+    - Built from NOAA's ISD reports for Safdarjung, Palam, Ahmedabad and Chennai (173 of 184 station-years exist).
+      Ahmedabad and Chennai were added because the public files `experiments-v2` uses for them have the same fault
+      (Chennai) or are nearly empty after 2010 (Ahmedabad).
+    - Safdarjung's maximum-thermometer reading matches the public file on 1980–2008, when that file was right.
+      From 2016 the reading is mostly missing, so those days are filled from the next morning's 24-hour maximum,
+      which matched it to 0.02 °C on the days both exist. This fill was decided after the first results and is
+      labelled as such.
+    - Ahmedabad and Chennai are correct to 30 April 2013, when their 12-hour readings stop (840 days of
+      2011–2015, none after). Palam has only its hourly readings, from 2002.
+  - **The Safdarjung station check rerun on the rebuilt record (2026-11-27; post-test, descriptive)**, in
+    `followup/results/station_check_isd.md`:
+    - The ranking of our models does not change when the station is the truth: no clear change in 27 comparisons.
+      C3-hop stays ahead of the Delhi-only LSTM (−0.121 °C [−0.215, −0.026]) and level with ridge_hw5 (−0.025
+      [−0.097, +0.047]). The misdated file had seemed to put ridge_hw5 ahead.
+    - On the station's heatwave days C3-hop is 2.22 °C too cold. ERA5's own coldness explains 22% of that, not the
+      76% the misdated file suggested; the rest is the model's.
+    - ERA5 is 0.88 °C colder than the station in 2019–2025, against 0.41 °C before 2011. The gap steps in 2011, and
+      these data cannot show why (a change at the station, around it, or in ERA5).
+  - **The humidity check (2026-11-27; descriptive)**, in `followup/results/station_humidity.md`. It asks whether the
+    jump in ERA5's humidity around 2000–01, found in the premise report, is real or an artefact of the reanalysis.
+    - As registered it needed hourly dew point, which Safdarjung never had. So, by a change written before any
+      dew-point value was read, it uses Safdarjung's eight 3-hourly readings a day, with ERA5 taken at the same
+      moments.
+    - ERA5 − station was +0.01 °C in 1990–1999 and −0.49 °C in 2002–2011: a change of −0.50 °C [−0.83, −0.20].
+      Over 1980–2018 the station's dew point rose 0.97 °C per decade and ERA5's 0.71.
+    - So the station shows the jump too, and a bigger one: against Safdarjung, ERA5's humidity rise is not an
+      artefact; if anything ERA5 rises less. A station's own record can change too, so this does not show which
+      record is right.
+    - Palam is not usable for this: its dew point jumps by 4.3 °C when its reports change type at the start of 2016.
+  - Decided 2026-11-21: the corrector and blend on top of global forecasts is kept without its GraphCast 2020 part;
+    conformal ranges are kept, with reliability tables added; the benchmark is dropped. The prospective 2027 season
+    was to be kept only if the upper-air model became the paper's main model. It was dropped on 2026-11-29.
+  - Decided 2026-11-24: the station rebuild also covers hourly temperature and dew point (which checks ERA5's
+    humidity around 2000–01) and daily minima. NOAA's station list confirms both stations; both records end on
+    2025-08-24, so ISD has no 2026.
+  - Later on 2026-11-24, P3-4 was dropped (covered by `experiments-v2`).
+- **The papers.** The README has the results, run instructions and data notes. Target journals, the fixes before
+  submitting and where each item stands: the journal plan (Claude Docs, "Research Positioning and Journal Plan",
+  updated 2026-12-01). The code release (Zenodo DOI) needs the retrieval study merged into `main` and a check of the
+  data licences.
+  - The lead paper was drafted on 2–4 December 2026 in Claude Docs, with a Google Docs copy. The figures and the
+    locked-test table come from `python -m paper.make_figures` and `paper/make_tables.py`, checked by
+    `tests/test_paper_figures.py` and `tests/test_paper_tables.py`. It has 28 verified references.
+  - On 2026-12-04 it was converted to IEEE conference format (IEEEtran) for Overleaf, and the team now edits it
+    there. The generated copy is in `paper/overleaf/`. The IEEE format is for showing the mentor for now; the
+    journal is not chosen yet.
 - Optional, each needs a decision: a tuned Delhi-only LSTM (to remove the tuned-vs-untuned caveat on H1); a ridge on
-  C3-hop's full inputs (a like-for-like H3 check); Chronos-2 with Delhi's other variables as inputs.
+  C3-hop's full inputs (a like-for-like H3 check); Chronos-2 with Delhi's other variables as inputs. Checked
+  2026-11-29: none of the three has been run. The tuned `U1` is the LSTM given all 28 points, not the Delhi-only one.
+  The two ridges see only the upstream points' Tmax. Chronos-2 was given one series.
 - Older items are done: v2 data, controls, labels, upstream download, sources (Parts A–E), tier mapping.
 
 ---
@@ -1235,3 +1605,13 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
 | 2026-10-27 | Post-test 3: tuned yes/no warning rules (WBGT hits 6% → 47%, ~80% false alarms; all models about equal). Rule engine now classifies forecast days by probability (≥ 37%); alerts raised in 68% of cases vs 61%. |
 | 2026-11-01 | Phase 6 part 4: LLM advisories generated (Groq, `gpt-oss-120b`; 56 of 56 passed the verifier first time); blind rating pack built. |
 | 2026-11-08 | Blind rating results: the LLM version fails its pre-registered rule (source support 0% vs 54%, harmful 8% vs 0%, no clarity gain); the advisory keeps the rule-based text. Phase 3 extras started on the branch `phase3-extras`. |
+| 2026-11-11 | Retrieval study (§9.2, branch `retrieval-improvements`), after the mentor's feedback: the information ladder shows retrieval helps only when it brings information the model lacks; RAFT as published adds nothing on our data, but the same code works in its own kind of setting (hourly, short window: −7%), the positive control; a similar past barely means a similar future (0.02–0.08 vs RAFT's 0.60); heatwave-day "cold analogues" are regression to the mean. The second reference paper's idea is what C3-hop already does (H1). Step 2: only upper-air retrieval helps C3-hop (WBGT ordinary days, ~1%); the same information given directly helps more; season-to-date retrieval adds nothing; retrieval-based ranges are worse on heatwave days. Step 5: an analogue ensemble keyed on ECMWF's forecast beats C3-hop by 26% (Tmax, 2016–2018) but only ties ECMWF's corrected forecast. |
+| 2026-11-12 | Retrieval study step 4: C3-hop given the 500 hPa pattern directly helps both families on all days (WBGT −0.083 °C, about 4%; Tmax −0.057 °C, about 3%) and Tmax heatwave days (−0.22 °C, about 12%; 11 clusters, to be confirmed). It beats the shuffled-year check in both families (WBGT −0.080 °C, Tmax −0.077 °C), which is no better than plain C3-hop: the gain is the right day's upper air, not more inputs. The README and the glossary now cover the retrieval study. Phase 3 extras: the station record will be rebuilt from NOAA's hourly reports (option a, pre-registration to come); main merged into `phase3-extras`; the other extras are to be discussed. |
+| 2026-11-21 | Next steps set from the journal plan (2026-11-20): step 6, a descriptive check of step 4 on 2019–2021 (drafted, awaiting approval), then more cities and a longer-lead prediction. Phase 3 decisions: Palam added to the station rebuild; corrector and blend kept without GraphCast 2020; conformal ranges kept with reliability tables; benchmark dropped; the 2027 season kept only if the upper-air model becomes the main model. |
+| 2026-11-24 | Step 6 (pre-registered, descriptive): on 2019–2021 the upper-air input keeps its all-day gain (WBGT −0.089 °C, Tmax −0.083 °C, about 4%; 9 clusters), larger than predicted. From the heat-stress proposal (2026-11-22): the lead paper stays the retrieval study; heat-stress questions added (humid-heat days the alerts miss, unsafe working hours); more cities named (Jaipur, Ahmedabad, Nagpur) and the longer-lead test specified; the station rebuild extended to hourly temperature, dew point and daily minima; the cost-loss value added to conformal ranges. New order of work in §12. The journal plan doc was brought up to date. Later: the `experiments-v2` analyses (three cities, their own test lock) already cover the heat-stress items and P3-4, so those were retired here. The station rebuild (P3-7) was extended to Ahmedabad and Chennai. |
+| 2026-11-25 | Station rebuild (P3-7) pre-registered and built from NOAA's ISD reports for Safdarjung, Palam, Ahmedabad and Chennai. Safdarjung matches the public file on 1980–2008; its missing values from 2016 are filled from the next morning's 24-hour maximum (decided after the first results, and labelled so). Ahmedabad and Chennai are correct to 30 April 2013, when their 12-hour readings stop (840 days of 2011–2015, none after); Palam has only hourly readings, from 2002. |
+| 2026-11-27 | The Safdarjung station check rerun on the rebuilt record (post-test, descriptive): the ranking of our models does not change when the station is the truth; ERA5 explains 22% of C3-hop's 2.22 °C cold bias on the station's heatwave days, not 76%; ERA5 is 0.88 °C colder than the station in 2019–2025, after a step in 2011 whose cause is unknown. The humidity check (descriptive, using Safdarjung's 3-hourly readings by a change written before any value was read): ERA5 − station went from +0.01 °C in the 1990s to −0.49 °C in 2002–2011 (change −0.50 °C [−0.83, −0.20]), so the station shows ERA5's humidity jump around 2000–01 too, and a bigger one. Palam's dew point is not usable (a 4.3 °C jump when its reports change type in 2016). |
+| 2026-11-29 | The 2027 season (P3-6) dropped: not enough time. For the `experiments-v2` analyses, on the branch `v2-station-fix` (`experiments-v2` untouched), two proposed amendments. A8 reruns their station analyses on the rebuilt records: the window test has its 12 seasons back, and its decision is unchanged under its Holm rule (p 0.047, adjusted 0.094). A9 runs the warning trigger on ECMWF's WBGT forecasts (2024–2026, descriptive): the same miss rate with fewer false alarms, ahead of C3-hop and persistence at leads 2–5. Checked: the tuned Delhi-only LSTM, the full-input ridge and Chronos-2 with extra inputs have not been run. More cities set aside. Step 7 (pre-registered): a learned retrieval key ranks the truly matching windows at the 72nd–76th percentile (hand-made keys: 52nd–60th). It helps the straight-line testbed even with every input (Tmax −0.014, WBGT −0.005 °C; CIs below 0), so the step 2 argument failed as written. Step 8 tests it with C3-hop. Its quick screen passes for Tmax by the smallest margin (−0.0024 °C against random windows; the CI ends at −0.0001) and fails for WBGT, so only Tmax goes on to training C3-hop with the key. |
+| 2026-12-01 | Step 8 complete. C3-hop trained with the learned key for Tmax (40 networks) does not improve: all days 2.065 → 2.071 °C, +0.006 [−0.017, +0.028]; heatwave days −0.063 with a wide CI ([−0.216, +0.091]). Its random-window control was not needed, and the predicted gain below 0.014 °C held. The learned key finds better windows, but C3-hop already has what they tell it. Step 9 (longer leads) pre-registered the same day: weekly means 2–3 weeks ahead on the straight-line testbed, against climatology, damped persistence and a forecast from the season and the upper air. It predicts that the horizon alone creates no retrieval gain. The `experiments-v2` analyses, with the proposed amendments A7–A9 (`v2-station-fix`), merged into `retrieval-improvements`; `experiments-v2` itself is untouched and the amendments stay proposed. Step 9 complete: a longer horizon creates no retrieval gain (RAFT adds nothing at 2–3 weeks), the upper air given directly helps Tmax (−0.031 °C, narrowly) but retrieving on it adds nothing once the season is known, the direct route beats retrieval (WBGT +0.051 °C in its favour), and little is predictable at week 3 (the best model is 2–5% below climatology). The blend with global forecasts (P3-2, `phase3-extras`): a 60-day bias correction fixes the biased global models; C3-hop lowers ECMWF's all-day error by 4–8% but makes heatwave days worse, so by the rule it adds information only to GFS Tmax. A heatwave-day follow-up was skipped. Against the station (P3-3 (iii)) nothing changes: no change of order, C3-hop still adds only to GFS, and blending makes station heatwave days colder. Every pre-registered phase 3 item is now run or dropped. |
+| 2026-12-03 | The paper's check of every number against the result files found two rounding slips in this guide's retrieval-study section: the changes on B2 and B3 are under 0.002 °C, and the best-window ranks are the 52nd–60th percentile. Both are corrected; the decision log has dated corrections. |
+| 2026-12-04 | The lead paper has figures, tables and 28 checked references. It was converted to IEEE conference format for Overleaf (`paper/overleaf/`), and the team now edits it there. The IEEE format is for showing the mentor; the journal is not chosen yet, and there is no separate heat-stress paper or study (decided 2026-12-03 and 2026-12-04). |

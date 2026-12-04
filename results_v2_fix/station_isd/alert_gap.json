@@ -1,0 +1,50 @@
+{
+  "delhi": {
+    "season_days": 7800,
+    "alert_days": 143,
+    "any_unsafe_hour": {
+      "days": 6916,
+      "share_of_season": 0.8866666666666667,
+      "share_with_alert": 0.020676691729323307,
+      "unsafe_hours_on_unalerted_days_share": 0.9748084050737585
+    },
+    "rest_hours_ge_R": {
+      "days": 2126,
+      "share_of_season": 0.2725641025641026,
+      "share_with_alert": 0.04844778927563499,
+      "unsafe_hours_on_unalerted_days_share": 0.9522437513505726
+    }
+  },
+  "ahmedabad": {
+    "season_days": 7800,
+    "alert_days": 575,
+    "any_unsafe_hour": {
+      "days": 7403,
+      "share_of_season": 0.9491025641025641,
+      "share_with_alert": 0.07767121437255167,
+      "unsafe_hours_on_unalerted_days_share": 0.9033143583668044
+    },
+    "rest_hours_ge_R": {
+      "days": 1446,
+      "share_of_season": 0.1853846153846154,
+      "share_with_alert": 0.22268326417704012,
+      "unsafe_hours_on_unalerted_days_share": 0.7758413461538461
+    }
+  },
+  "chennai": {
+    "season_days": 7800,
+    "alert_days": 22,
+    "any_unsafe_hour": {
+      "days": 7726,
+      "share_of_season": 0.9905128205128205,
+      "share_with_alert": 0.0028475278281128655,
+      "unsafe_hours_on_unalerted_days_share": 0.996124789603476
+    },
+    "rest_hours_ge_R": {
+      "days": 1452,
+      "share_of_season": 0.18615384615384614,
+      "share_with_alert": 0.013774104683195593,
+      "unsafe_hours_on_unalerted_days_share": 0.9855584251304486
+    }
+  }
+}

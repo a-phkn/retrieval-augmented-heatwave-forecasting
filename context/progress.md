@@ -3,7 +3,68 @@
 Short, frequently-updated. The sections below the current status are a dated history, newest results in
 "Week 3 results" onwards; the September "Done / Next" lists are historical (`build_plan.md` is v1-era).
 
-## Current status (2026-11-08)
+## Current status (2026-11-24)
+- **Papers (decided 2026-11-24):**
+  - The lead paper stays the retrieval study ("When does retrieval help a weather forecast?"), for Scientific
+    Reports.
+  - The second paper is Anushka's heat-stress study on `experiments-v2`. It has its own protocol and test lock, and
+    covers Delhi, Ahmedabad and Chennai. It goes to a different journal.
+  - Our own heat-stress items and P3-4 were retired, because her study covers them.
+  - Each new piece of ours is pre-registered before it runs.
+- **Order of work:**
+  1. Step 6 (done: the gain held).
+  2. The station rebuild for Safdarjung, Palam, Ahmedabad and Chennai (P3-7 drafted, waiting for approval).
+  3. More cities (ones `experiments-v2` has not analysed) and the longer-lead prediction.
+  4. A trigger built on ECMWF's forecasts for her paper, if she agrees.
+  5. The blend with ECMWF.
+  6. At submission: the merge into `main`, the licence check and the code release.
+  - Details: `docs/PROJECT_GUIDE.md` §12 and the journal plan doc.
+- **Retrieval study** on the branch `retrieval-improvements`, after the mentor's feedback of 2026-11-09. It asks why
+  retrieval did not help when RAFT (arXiv 2505.04163) and Deznabi et al. (arXiv 2510.16695) report gains, and what
+  could help. Pre-registered in `context/decisions_retrieval.md`; development years only.
+  - **Step 1 done** (`retrieval_study/results/step1.md`): retrieval helps only when it brings information the model
+    lacks (the "information ladder", both families). RAFT as published adds nothing at any level. A similar past
+    barely means a similar future (key-value correlation 0.02-0.08 vs RAFT's 0.60).
+  - The heatwave-day "cold analogues" are regression to the mean, not a shortage of hot past days.
+  - The second paper's idea (neighbouring stations) is what C3-hop already does, and is our confirmed gain (H1).
+  - **Positive control done** (`results/step1e.md`): the same RAFT code works on hourly temperature with a 12-hour
+    window (-7%). Its gain shrinks five-fold with a 96-hour window, and halves when the model is told the time of day.
+  - **Step 2 done** (`results/step2.md`):
+    - Only upper-air retrieval (Rz) helps C3-hop, on WBGT ordinary days (~1%; the October run C3-hop + Rz:
+      -0.023 °C). The same information given directly helps more.
+    - Season-to-date retrieval adds nothing.
+    - Retrieval-based ranges are worse on heatwave days (coverage WBGT 15% vs 41%).
+  - **Step 5 done** (`results/step5.md`):
+    - Retrieval keyed on ECMWF's own forecast (the analogue ensemble; Tmax, 2016-2018) beats C3-hop by 26% on all
+      days.
+    - It only ties ECMWF's corrected forecast: the forecast carries the information.
+  - **Step 4 done** (`results/step4.md`): C3-hop given the upper-air pattern directly (10 seeds x 4 folds per family).
+    - It helps on all days in both families: WBGT -0.083 °C (about 4%), Tmax -0.057 °C (about 3%).
+    - Tmax heatwave days: -0.22 °C (about 12%, CI below 0, but only 11 clusters; to be confirmed on new data). WBGT
+      heatwave days: no detectable gain.
+    - Both families pass the shuffled-year control (WBGT -0.080 °C, Tmax -0.077 °C on all days), and the control is
+      no better than plain C3-hop: the gain is the right day's upper air, not more inputs. RS-4 is complete.
+  - One-page note for the mentor: Claude Docs "Retrieval study: one-page note".
+  - **Step 6 done** (`results/step6.md`; pre-registered 2026-11-24, post-test, descriptive). The upper-air input
+    keeps its all-day gain on 2019-2021: WBGT -0.089 °C, Tmax -0.083 °C (about 4% each; 9 clusters, fragile).
+    - P13 held. P14 (a smaller gain than in development) failed, in the model's favour.
+    - Heatwave days are lower too (Tmax -0.39 °C, WBGT -0.16 °C), but on 3-5 clusters: no conclusion.
+    - Whether the upper-air model becomes the paper's main model (and so whether P3-6, the 2027 season, is kept) is
+      to be decided before 2027-02-28.
+  - Next: the multi-city check (Jaipur, Ahmedabad, Nagpur) and a pre-registered longer-lead prediction (weekly-mean
+    anomalies at 2-3 weeks; GNA, arXiv 2609.36281, already states the principle on benchmark data).
+- The Phase 3 extras are on `phase3-extras` (main merged into it 2026-11-12; decisions recorded 2026-11-21).
+  - Station record: rebuild the daily maxima of Safdarjung and Palam from NOAA's hourly station reports (ISD, option
+    a), under its own pre-registration, written before any ISD temperature is downloaded. Extended 2026-11-24 to
+    hourly temperature and dew point (checks ERA5's humidity around 2000-01) and daily minima. NOAA's station list
+    (downloaded 2026-11-24, no temperatures) confirms both stations; both records end 2025-08-24.
+  - Later on 2026-11-24, P3-4 (conformal ranges, with the cost-loss value added earlier that day) was dropped,
+    because `experiments-v2` covers it (H-C and H-D). The rebuild was extended to Ahmedabad and Chennai.
+  - Kept: the corrector and blend (without GraphCast 2020) and conformal ranges (with reliability tables). Dropped:
+    the benchmark. The 2027 season is kept only if the upper-air model becomes the paper's main model (decided before
+    the 2027-02-28 freeze).
+
+## Status on 2026-11-08
 - **Forecasting research complete.** Protocol frozen 2026-10-19 (tag `test-lock`); test run once: H1 and H3
   confirmed, H2 and H4 not (`evaluation_test/test_results.md`). Post-test: foundation models (C3-hop beats both),
   extras (ensemble, warning scores, bias split, without ERA5T: `evaluation_post_test/`).
