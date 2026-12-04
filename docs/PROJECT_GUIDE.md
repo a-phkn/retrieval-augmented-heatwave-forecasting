@@ -1449,7 +1449,7 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
     - they cover fixed work windows, missed alerts, and a warning trigger with a guaranteed miss rate, in Delhi,
       Ahmedabad and Chennai.
     - On 2026-12-01 the branch, with the proposed amendments A7–A9 (`v2-station-fix`), was merged into
-      `retrieval-improvements`, so the final merge into `main` carries it. `experiments-v2` itself is untouched, and the
+      `retrieval-improvements`, and with it into `main` on 2026-12-04. `experiments-v2` itself is untouched, and the
       amendments stay proposed.
 - **Heat-stress items retired** (2026-11-24): `experiments-v2` covers all of these, so they are not run here (DROPPED
   lines in `context/decisions_phase3.md`):
@@ -1481,7 +1481,7 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
   4. The ECMWF-based trigger: done (A9, 2026-11-29, above).
   5. The blend with ECMWF's forecasts: done (P3-2, 2026-12-01, below). A follow-up that would switch the blend off
      on forecast-hot days was considered and skipped (user, 2026-12-01): standard methods, too little data to test.
-  6. At submission: the merge into `main`, the licence check and the code release.
+  6. The merge into `main`: done (2026-12-04). At submission: the licence check and the code release.
 - **Phase 6, the heat advisory:** library, rule engine, verifier, the LLM step and its blind rating are done. The
   LLM version failed the rating, so the advisory uses the rule-based text (§9, Part 4). Left:
   - the demo page (the two teammate raters, on their own branch);
@@ -1549,8 +1549,8 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
   - Later on 2026-11-24, P3-4 was dropped (covered by `experiments-v2`).
 - **The papers.** The README has the results, run instructions and data notes. Target journals, the fixes before
   submitting and where each item stands: the journal plan (Claude Docs, "Research Positioning and Journal Plan",
-  updated 2026-12-01). The code release (Zenodo DOI) needs the retrieval study merged into `main` and a check of the
-  data licences.
+  updated 2026-12-04). The retrieval study and the phase 3 work were merged into `main` on 2026-12-04; the code
+  release (Zenodo DOI) still needs a check of the data licences.
   - The lead paper was drafted on 2–4 December 2026 in Claude Docs, with a Google Docs copy. The figures and the
     locked-test table come from `python -m paper.make_figures` and `paper/make_tables.py`, checked by
     `tests/test_paper_figures.py` and `tests/test_paper_tables.py`. It has 28 verified references.
@@ -1614,4 +1614,4 @@ critical reviews of 2026-10-22 were addressed: claims corrected, frozen-code iss
 | 2026-11-29 | The 2027 season (P3-6) dropped: not enough time. For the `experiments-v2` analyses, on the branch `v2-station-fix` (`experiments-v2` untouched), two proposed amendments. A8 reruns their station analyses on the rebuilt records: the window test has its 12 seasons back, and its decision is unchanged under its Holm rule (p 0.047, adjusted 0.094). A9 runs the warning trigger on ECMWF's WBGT forecasts (2024–2026, descriptive): the same miss rate with fewer false alarms, ahead of C3-hop and persistence at leads 2–5. Checked: the tuned Delhi-only LSTM, the full-input ridge and Chronos-2 with extra inputs have not been run. More cities set aside. Step 7 (pre-registered): a learned retrieval key ranks the truly matching windows at the 72nd–76th percentile (hand-made keys: 52nd–60th). It helps the straight-line testbed even with every input (Tmax −0.014, WBGT −0.005 °C; CIs below 0), so the step 2 argument failed as written. Step 8 tests it with C3-hop. Its quick screen passes for Tmax by the smallest margin (−0.0024 °C against random windows; the CI ends at −0.0001) and fails for WBGT, so only Tmax goes on to training C3-hop with the key. |
 | 2026-12-01 | Step 8 complete. C3-hop trained with the learned key for Tmax (40 networks) does not improve: all days 2.065 → 2.071 °C, +0.006 [−0.017, +0.028]; heatwave days −0.063 with a wide CI ([−0.216, +0.091]). Its random-window control was not needed, and the predicted gain below 0.014 °C held. The learned key finds better windows, but C3-hop already has what they tell it. Step 9 (longer leads) pre-registered the same day: weekly means 2–3 weeks ahead on the straight-line testbed, against climatology, damped persistence and a forecast from the season and the upper air. It predicts that the horizon alone creates no retrieval gain. The `experiments-v2` analyses, with the proposed amendments A7–A9 (`v2-station-fix`), merged into `retrieval-improvements`; `experiments-v2` itself is untouched and the amendments stay proposed. Step 9 complete: a longer horizon creates no retrieval gain (RAFT adds nothing at 2–3 weeks), the upper air given directly helps Tmax (−0.031 °C, narrowly) but retrieving on it adds nothing once the season is known, the direct route beats retrieval (WBGT +0.051 °C in its favour), and little is predictable at week 3 (the best model is 2–5% below climatology). The blend with global forecasts (P3-2, `phase3-extras`): a 60-day bias correction fixes the biased global models; C3-hop lowers ECMWF's all-day error by 4–8% but makes heatwave days worse, so by the rule it adds information only to GFS Tmax. A heatwave-day follow-up was skipped. Against the station (P3-3 (iii)) nothing changes: no change of order, C3-hop still adds only to GFS, and blending makes station heatwave days colder. Every pre-registered phase 3 item is now run or dropped. |
 | 2026-12-03 | The paper's check of every number against the result files found two rounding slips in this guide's retrieval-study section: the changes on B2 and B3 are under 0.002 °C, and the best-window ranks are the 52nd–60th percentile. Both are corrected; the decision log has dated corrections. |
-| 2026-12-04 | The lead paper has figures, tables and 28 checked references. It was converted to IEEE conference format for Overleaf (`paper/overleaf/`), and the team now edits it there. The IEEE format is for showing the mentor; the journal is not chosen yet, and there is no separate heat-stress paper or study (decided 2026-12-03 and 2026-12-04). |
+| 2026-12-04 | The lead paper has figures, tables and 28 checked references. It was converted to IEEE conference format for Overleaf (`paper/overleaf/`), and the team now edits it there. The IEEE format is for showing the mentor; the journal is not chosen yet, and there is no separate heat-stress paper or study (decided 2026-12-03 and 2026-12-04). Later the same day `retrieval-improvements` (with the `experiments-v2` analyses and A7–A9) and `phase3-extras` were merged into `main`. |
