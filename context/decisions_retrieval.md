@@ -123,11 +123,11 @@ Rules for this file:
     - Give that model the season directly (B1) and the gain is gone for Tmax (+0.003, CI includes 0). For WBGT a
       trace remains (-0.009, CI below 0), equal to its margin over random. R0's features include humidity, which B1
       still lacks.
-    - With all Delhi inputs (B2) or the region as well (B3), R0 changes nothing: |Δ| ≤ 0.001 °C in both families.
+    - With all Delhi inputs (B2) or the region as well (B3), R0 changes nothing: |Δ| < 0.002 °C in both families.
   - **P1: RAFT as published adds nothing at any level, B0 included**: |Δ| ≤ 0.003 °C in both families, and it is
     never better than its random control. Its key ignores the level, and the shape of the last 14 days says nothing
     usable about the next 5 days' changes.
-  - **P3 holds** (every retrieval on B2 and B3: |Δ| ≤ 0.001 °C).
+  - **P3 holds** (every retrieval on B2 and B3: |Δ| < 0.002 °C).
   - **P4, RAFT's add-on mode on our networks:**
     - It fails as written for the Delhi-only WBGT LSTM: -0.041 °C on all days (CI -0.080 to -0.002).
     - But the random-retrieval add-on does the same: the difference is +0.001. In every fold the add-on chose the
@@ -138,13 +138,13 @@ Rules for this file:
   - **P5 holds. A similar past barely means a similar future here.** The key-value correlations are 0.02 to 0.08
     against RAFT's 0.60. On heatwave queries they are -0.04 to +0.05.
   - **P6 holds.**
-    - The 5 past windows whose next 5 days really matched the query's (the oracle analogues) rank only at the 51st
+    - The 5 past windows whose next 5 days really matched the query's (the oracle analogues) rank only at the 52nd
       to 60th percentile under either key, against 50 for chance; on heatwave queries, 51st to 59th.
     - The pool does contain them: the oracle's own forecast has an RMSE of 0.29 °C (Tmax) and 0.37 °C (WBGT). Nothing
       in the last 14 days points to them.
   - **P7 holds, and it changes the "cold days" explanation.**
     - On heatwave days the R0 analogues' futures are 1.6 to 3.6 °C (Tmax, lead 1 to 5) and 4.4 to 4.9 °C (WBGT)
-      colder than the truth. RAFT's change-based version is less cold (0.6 to 3.0 °C, and 2.9 to 4.2 °C).
+      colder than the truth. RAFT's change-based version is less cold (0.6 to 3.0 °C, and 2.8 to 4.2 °C).
     - The pool is not short of hot days: every heatwave-day value is matched or beaten by some past future (0% of
       rows without one).
     - The analogues also do not start much cooler: the query's last value is above its analogues' by 0.25 °C (Tmax)
@@ -158,6 +158,12 @@ Rules for this file:
       Delhi variables and the region.
     - The reference method's key carries no information about the next 5 days' changes in our data.
     - The RS-1e positive control (hourly) tests whether this is about the setting or our code.
+- **CORRECTION 2026-12-03 (rounding only; no conclusion changes).** Found by checking the paper draft against
+  `step1.json`; three numbers in the RESULT above were corrected in place:
+  - the largest |Δ| on B2 and B3 is 0.0012 °C (R0, Tmax, B3), so "|Δ| ≤ 0.001 °C" now reads "|Δ| < 0.002 °C". P3
+    (under 0.01 °C) holds either way. RS-2 and RS-7 quote the old "≤ 0.001 °C" in their frozen text;
+  - on all queries the oracle analogues rank at the 52nd to 60th percentile (lowest median 52.4), not the 51st;
+  - RAFT's WBGT heatwave-day bias starts at 2.8 °C (-2.847; `step1.md` prints -2.85), not 2.9.
 
 **RS-1e: RAFT in its own kind of setting, on our data (a positive control). PRE-REGISTERED 2026-11-11, written while
 RS-1 was running and before any of its results were seen.**
@@ -769,7 +775,7 @@ PRE-REGISTERED when committed and pushed with the user's OK.**
     random control: Tmax +0.002, WBGT +0.000 °C, CIs include 0). Week by week, no key's gain against its random
     control grows from week 1 to week 3 (descriptive).
   - **P21 held, in Tmax only and narrowly:** B4 beats B3 by -0.031 [-0.059, -0.002], p = 0.037. WBGT: -0.009
-    [-0.027, +0.009].
+    [-0.026, +0.009].
   - **P22 failed:** Rz helps at B3 in neither family (against B3 alone: Tmax -0.001 [-0.004, +0.002], WBGT -0.001
     [-0.003, +0.002]), nor at B4.
   - **P23 held, and the direct route is better:** B1 + Rz against the Ratnam-style baseline: Tmax +0.025 [-0.002,
@@ -793,3 +799,6 @@ PRE-REGISTERED when committed and pushed with the user's OK.**
     - As at 1-5 days (RS-1), retrieval helps only the model that lacks the information (here, the season).
     - Caveats: P21 rests on one family and a narrow CI, and every model's skill at weeks 2-3 is small (at most 6%
       below climatology).
+- **CORRECTION 2026-12-03 (rounding only).** The WBGT interval for B4 against B3 in P21's line is [-0.026, +0.009]:
+  its low end is -0.02650 (printed -0.0265 in `step9.md`), so it was corrected in place. e0a18fe fixed the Tmax
+  interval in the same sentence.
